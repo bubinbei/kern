@@ -171,6 +171,10 @@ fn fixed(profile: &Path, id: &str) -> Option<PathBuf> {
         "presentation" => "presentation-settings.json",
         "annotations" => "chart-annotations.json",
         "backup_config" => "backup-settings.json",
+        "startup" => "startup-policy.json",
+        "profile_schema" => "profile-schema.json",
+        "im_config" => "plugins/im2480/config.json",
+        "im_migration" => "plugins/im2480/migration.json",
         "presets" => "parameter-presets",
         "primary_journal" => "journal",
         "manifest" => "history-manifest.json",
@@ -482,6 +486,10 @@ fn build(profile: &Path, e: &Endpoint, scans: &mut BTreeMap<String, Scan>) -> Va
     rows.push(csv);
     for (id, title) in [
         ("profile", "Папка профиля (без суммирования)"),
+        ("startup", "Политика автозапуска"),
+        ("profile_schema", "Схема профиля"),
+        ("im_config", "Настройки IM2480"),
+        ("im_migration", "Миграция IM2480"),
         ("presentation", "Раскладки и оформление"),
         ("annotations", "Флажки графиков"),
         ("backup_config", "Настройки резерва"),
@@ -502,7 +510,10 @@ fn build(profile: &Path, e: &Endpoint, scans: &mut BTreeMap<String, Scan>) -> Va
             v["collection_bytes"] = v["scan"]["bytes"].clone();
         }
         // Extract revision metadata only. Endpoint tokens/settings contents never enter the DTO.
-        if matches!(id, "presentation" | "annotations" | "backup_config") {
+        if matches!(
+            id,
+            "presentation" | "annotations" | "backup_config" | "startup"
+        ) {
             match crate::profile_files::read(&fixed(profile, id).unwrap(), 64 * 1024) {
                 Ok(data) => {
                     v["revisions"] =

@@ -1,5 +1,7 @@
 # Data and files: U4 contract
 
+U5 adds `startup-policy.json`, `profile-schema.json`, `plugins/im2480/config.json` and `plugins/im2480/migration.json` rows. Their paths/sizes/actions use the existing DTO. [Profile selection, migration and startup](PROFILE_STARTUP.md).
+
 2026-10-27. Applies to source and the validated release build. This stage does not update the working `dist`. Stages and evidence: [UI repair plan](UI_STATE_REPAIR_PLAN.md), [validation](CORE_VALIDATION.md).
 
 ## Plain-language explanation

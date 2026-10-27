@@ -1,5 +1,7 @@
 # First end-to-end KERN prototype
 
+After U5, source/release uses [profiles and saved startup policy](PROFILE_STARTUP.md). Working dist remains old: the new instructions below apply to a newly built bundle, not an automatic upgrade of the working installation.
+
 The parameter workspace is compact: used definitions on the left, unused on the right, collapsible thematic groups and independent searches. Actions use a compact row; tested Windows/Chrome at 1280×720 gives 14px table text and 25px rows. Long names use ellipsis with full tooltips; header indicators stay on one line. This does not guarantee identical geometry at arbitrary system scaling.
 
 Appearance settings: the single upper-right header ⋮ button opens Charts automatically when the chart screen is active. Three sliders, preview, cancel/save/reset: [settings contract](PLUGINS.md). Profile preferences are separate from recording.
@@ -10,11 +12,11 @@ An experimental Windows pipeline is implemented: **IM2480 → redb → separate 
 
 ## Launch
 
-Local bundle: `dist/Kern-Prototype-0.1.0`. Open its `Start-Kern.cmd`, or `Start-Prototype.cmd` at the project root. This starts the core with a separate native shell and the `im2480`, `processor`, `charts`, `csv`, `backup` packages. Repeating the launcher connects to the running profile. Configure COM/modules in local `plugins/im2480/config.json`; this file is excluded from Git.
+Local bundle: `dist/Kern-Prototype-0.1.0`. Open its `Start-Kern.cmd`, or `Start-Prototype.cmd` at the project root. Core starts installed plugins according to saved policy; new profiles enable software components and leave IM2480 off. Reopening only attaches to the running profile. Configure COM/modules with acquisition stopped; settings are saved to `profile/plugins/im2480/config.json`. New default profiles use LOCALAPPDATA; existing portable profiles remain in place. Resolver details: PROFILE_STARTUP.
 
 The chart window currently uses installed Edge or Chrome in application mode with a separate browser-profile directory. No internet/CDN is needed: uPlot/JS/CSS are embedded in the host executable. This is a temporary delivery mechanism for the first web screen, not a final embedded-WebView choice. The native service window remains separate. There is no remote access: the host listens on a random `127.0.0.1` port, issues a separate presentation key and never exposes the core IPC token to the browser.
 
-Closing charts does not stop recording. Use `Stop-Kern.cmd` or the native shell's core-stop command for full shutdown. `Status.cmd` displays state. `Check-Data.cmd` verifies the ledger **after shutdown**. Component errors are saved in `data/prototype/logs/*-console.log`; core startup uses the profile's `core-console.log`.
+Closing charts does not stop recording. Use `Stop-Kern.cmd` or the native shell's core-stop command for full shutdown. `Status.cmd` displays state. `Check-Data.cmd` verifies the ledger **after shutdown**. Component errors are saved in `profile/logs/*-console.log`; core startup uses the profile's `core-console.log`.
 
 Developer build/package:
 
@@ -29,7 +31,7 @@ Packaging preserves an existing local COM configuration and leaves `data` untouc
 
 The Calibration tab defines parameter ID/name, source, channel number within the source reserve, unit, `raw = value` points, color and display bounds. Changes are stored as a complete immutable map revision. The interpreter validates/loads it and acknowledges activation; saved and active revisions are displayed separately.
 
-The six initial maps in `calibration.example.json` are **test scales for demonstration only**, named accordingly. They are not sensor calibrations. Parameters use channels 0–5 of the first configured IM2480 slot; change source/channel for a different slot. Other modules are also recorded raw and may be assigned to new parameters.
+The six example maps in resource `calibration.example.json` (no longer installed automatically by the U5 launcher) are **test scales for demonstration only**, named accordingly. They are not sensor calibrations. Parameters use channels 0–5 of the first configured IM2480 slot; change source/channel for a different slot. Other modules are also recorded raw and may be assigned to new parameters.
 
 The map explicitly identifies `linear-v1`: piecewise-linear interpolation between 2–32 increasing raw points. For example, 1000=0 and 8800=1 produce 4900=0.5. Outside the map, the default result is bad/no value; extrapolation is explicitly enabled. Missing/bad inputs never become zero. Raw integers remain exact in the archive; this interpreter returns bad rather than rounding values outside the exact integer range of f64. graph-v1 additionally supports catalog/presets, manual values, predefined multi-parameter operations and bounded rate windows; precise contract: [PARAMETERS](PARAMETERS.md). General averaging and arbitrary expressions remain unimplemented.
 
@@ -39,13 +41,13 @@ The core tags each accepted raw batch with the active revision. Late results are
 
 Vertical uPlot tracks show the selected interval; grid/time use the same coordinates. Minor cells alternate subtle background fills. Drag column boundaries to resize. Wheel/slider/arrows browse stored history; Now returns to the latest accepted result. Changing intervals never clears the archive. Requests are limited to 24 hours; when the read budget is exhausted, the screen explicitly asks for a smaller interval.
 
-A single left click does not add a curve. Right click opens a small add-curve dialog for the track. Double left click near a sample (up to 10 CSS px) places a flag; the closest curve wins, with a choice when distances differ by less than 3 px. Double click the label to remove it. Flags are compact, without a close icon, with an outlined point and leader; they are local browser-profile annotations, **not server records/part of backup yet**. Aggregated-history selection currently uses retained screen samples; exact refinement of arbitrary positions between them is a later slice.
+A single left click does not add a curve. Right click opens a small add-curve dialog for the track. Double left click near a sample (up to 10 CSS px) places a flag; the closest curve wins, with a choice when distances differ by less than 3 px. Double click the label to remove it. Flags are compact, without a close icon, with an outlined point and leader; they persist in profile `chart-annotations.json` with validated raw anchors (U2), **outside measurement backup**. Aggregated-history selection currently uses retained screen samples; exact refinement of arbitrary positions between them is a later slice.
 
 The parameter panel cycles between expanded, single-line and hidden modes. The cursor shows curve-colored values, a dashed line only in its track and outline markers. Screen updates are roughly 1 Hz; hidden pages do not redraw. Chart cache never replaces the archive. Auto scales fits the visible range to screen data without changing calibrations/archive; disable it to use fixed map bounds. The Plugins tab controls already-installed components; it does not upload packages through the browser.
 
 ## Durability and files
 
-| File under profile `data/prototype` | Contents |
+| File under the selected profile | Contents |
 |---|---|
 | `measurements.redb` + `history-manifest.json` + `history/*.redb` | Authoritative events, original values, map revisions/activations, results, positions and indexes |
 | `exports/parameters.csv` | Open working CSV: time, input/result, source/session, revision, ID, value and quality |

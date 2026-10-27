@@ -1,4 +1,5 @@
 //! Trusted native plugin packages. Discovery validates data and never executes code.
+pub mod startup;
 use serde::{Deserialize, Serialize};
 use std::{
     fs,

@@ -1,5 +1,7 @@
 # Текущий технический контракт ядра 0.1
 
+U5 management добавляет StartupPolicy/SaveStartupPolicy и PluginConfiguration/SavePluginConfiguration вне state actor/disk worker. Desired policy versioned/atomic; process wanted и safe mode отдельно. Единственный встроенный IM2480 bootstrap-provider вызывает безопасную библиотеку Config, не acquisition/COM. Схемы, лимиты и неполный SDK: [PROFILE_STARTUP](PROFILE_STARTUP.md).
+
 Основная redb-история после A01 состоит из сегментов без автоматического удаления. Что означает A01, почему раньше останавливалась запись на 4 ГиБ, как работают снимки/перезапуск и перенос полного профиля: [понятное объяснение и контракт](STORAGE_LIFECYCLE.md). Рабочий комплект этим этапом не обновлён; описание прежнего KJN-среза ниже сохраняет свои границы.
 
 

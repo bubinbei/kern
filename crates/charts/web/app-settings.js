@@ -4,6 +4,20 @@ let chartAppearance={...defaultChartAppearance},appearanceSaved={revision:0,char
 let backupSaved=null,backupDraft=null,backupLoadError='',backupStatusTimer=0,backupStatusValue=null;
 let appearanceLoadError='',settingsOpening=false,settingsTransitioning=false,settingsGeneration=0,settingsDecision=null;
 const settingsFeedback={};
+let startupSaved=null,startupDraft=null,startupLoadError='';
+function startupEqual(a,b){const keys=[...new Set([...Object.keys(a||{}),...Object.keys(b||{})])];return keys.every(k=>a?.[k]===b?.[k]);}
+function acceptStartup(value){if(startupSaved&&value.policy.revision<startupSaved.policy.revision)return false;startupSaved=value;startupDraft={...value.policy.plugins};startupLoadError='';return true;}
+async function loadStartupSettings(){try{return acceptStartup(await api('startup-policy'));}catch(e){startupLoadError=e.message;return false;}}
+function renderStartupSettings(content){
+ if(!startupDraft){content.append(element('p','error',startupLoadError||'Политика автозапуска недоступна'));return;}
+ content.append(element('p','muted','Флажки действуют при следующем запуске ядра. Сохранение не запускает и не останавливает процессы. «Остановить сейчас» не меняет автозапуск.'),element('p','','Сохранённая версия: '+startupSaved.policy.revision+' · '+(startupSaved.policy.origin==='legacy'?'импорт прежнего поведения':'новый профиль: аппаратный источник выключен по умолчанию')));
+ const table=element('table'),body=element('tbody');
+ for(const item of uiModules.values())if(item.plugin||item.id==='kern.shell'){
+  const row=element('tr'),choice=element('td'),input=element('input');input.type='checkbox';input.dataset.startupId=item.id;input.checked=item.id==='kern.shell'||startupDraft[item.id]===true;input.disabled=item.id==='kern.shell';input.setAttribute('aria-label','Запускать с KERN: '+item.settingsTitle);input.onchange=()=>{startupDraft[item.id]=input.checked;settingsEdited('startup');};choice.append(input,document.createTextNode(item.id==='kern.shell'?' Обязательная оболочка':' Запускать с KERN'));row.append(element('td','',item.settingsTitle),choice,element('td','muted',uiStateText(item)));body.append(row);
+ }
+ table.append(body);content.append(table);
+}
+async function renderStartupWorkspace(item){const epoch=item.epoch;try{const value=await api('startup-policy');if(epoch!==item.epoch)return;const root=document.getElementById(item.screen).querySelector('.moduleOverview');renderModuleOverview(item,'Автозапуск и состояние процессов независимы. Настройки применяются при следующем запуске ядра.');root.append(element('p','',Object.entries(value.policy.plugins).map(([id,on])=>id+': '+(on?'да':'нет')).join(' · ')));const b=element('button','','Настроить автозапуск…');b.onclick=()=>openAppSettings('startup');root.append(b);}catch(e){const root=document.getElementById(item.screen).querySelector('.moduleOverview');renderModuleOverview(item);root.append(element('p','error',e.message));}}
 const backupProfiles={none:['Без сжатия','Без сжатия блоков. Минимум вычислений, больше места на диске.'],fast:['Быстрое · слабый ПК','Zstd −3, один поток. Начальный выбор для Celeron J4125; нагрузку нужно проверить на самом ПК.'],balanced:['Сбалансированное','Zstd 1, один поток. Меньше размер при умеренной работе процессора.'],compact:['Компактное','Zstd 3, один поток. Больше вычислений ради уменьшения файла.']};
 function acceptBackupSettings(value){
  if(backupSaved&&value.settings.revision<backupSaved.settings.revision)return false;
@@ -69,7 +83,10 @@ const settingsForms={
   draft:()=>({directory:backupDraft.directory,compression:backupDraft.compression,layout:backupDraft.layout}),
   equal:(a,b)=>['directory','compression','layout'].every(k=>a[k]===b[k]),
   read:()=>api('backup-settings'),write:(revision,values)=>api('backup-settings',{expected_revision:revision,...values}),
-  accept:acceptBackupSettings,load:loadBackupSettings,reset:()=>{if(backupSaved)backupDraft={...backupSaved.settings};}}
+  accept:acceptBackupSettings,load:loadBackupSettings,reset:()=>{if(backupSaved)backupDraft={...backupSaved.settings};}},
+ startup:{label:'автозапуска',title:'Автозапуск',dirty:()=>startupDraft&&startupSaved&&!startupEqual(startupDraft,startupSaved.policy.plugins),available:()=>startupDraft!==null,
+  revision:v=>v.policy.revision,saved:()=>startupSaved,values:v=>v.policy.plugins,draft:()=>({...startupDraft}),equal:startupEqual,
+  read:()=>api('startup-policy'),write:(revision,plugins)=>api('startup-policy',{expected_revision:revision,plugins}),accept:acceptStartup,load:loadStartupSettings,reset:()=>{startupDraft=startupSaved?{...startupSaved.policy.plugins}:null;}}
 };
 function setSettingsFeedback(section,text){settingsFeedback[section]=text;if(section===settingsSection&&$('#appearanceError'))$('#appearanceError').textContent=text;}
 function settingsEdited(section){setSettingsFeedback(section,'');updateAppearanceActions();}
@@ -130,16 +147,16 @@ async function openAppSettings(section='general'){
  if($('#appSettings').open)return selectSettingsSection(section);
  if(settingsOpening)return false;settingsOpening=true;
  try{
-  appearanceDraft=null;backupDraft=null;backupStatusValue=null;
+  appearanceDraft=null;backupDraft=null;backupStatusValue=null;startupDraft=null;
   for(const id of Object.keys(settingsFeedback))delete settingsFeedback[id];
-  await Promise.all([loadAppearanceForm(),loadBackupSettings(),refreshUIModules(true)]);
+  await Promise.all([loadAppearanceForm(),loadBackupSettings(),loadStartupSettings(),refreshUIModules(true)]);
   settingsSection=uiModule(section)?section:'general';settingsGeneration++;
   $('#appSettings').showModal();renderAppSettings();renderCoreHealth();return true;
  }catch(error){note(error.message);return false;}finally{settingsOpening=false;}
 }
 function closeSettingsNow(){
  for(const item of uiModules.values())if(item.form?.available())item.form.reset();
- appearanceDraft=null;backupDraft=null;settingsGeneration++;clearInterval(backupStatusTimer);previewTracks=[];
+ appearanceDraft=null;backupDraft=null;startupDraft=null;settingsGeneration++;clearInterval(backupStatusTimer);previewTracks=[];
  chartAppearance={...appearanceSaved.charts};redrawAppearance();$('#appSettings').close();
 }
 function requestCloseAppSettings(){return requestSettingsTransition(closeSettingsNow,true);}
@@ -172,7 +189,7 @@ function renderAppSettings(){
  clearInterval(backupStatusTimer);settingsGeneration++;
  const item=uiModule(settingsSection)||uiModule('general');settingsSection=item.id;item.settingsError='';
  const content=$('#settingsContent');content.replaceChildren(element('h3','',item.settingsTitle));const status=element('p','muted',uiStateText(item));status.id='settingsModuleState';content.append(status);previewTracks=[];
- try{item.settings(item,content);}catch(error){item.settingsError=error.message;content.replaceChildren(element('h3','',item.settingsTitle),element('p','error','Ошибка раздела настроек: '+error.message));}
+ try{item.settings(item,content);if(item.plugin||item.id==='kern.shell'){const text=item.id==='kern.shell'?'Оболочка обязательна':startupSaved?'Запускать с KERN: '+(startupSaved.policy.plugins[item.id]?'да':'нет'):'Автозапуск: неизвестно';const link=element('button','',text+' · Настроить…');link.onclick=()=>selectSettingsSection('startup');content.append(element('p',''),link);}}catch(error){item.settingsError=error.message;content.replaceChildren(element('h3','',item.settingsTitle),element('p','error','Ошибка раздела настроек: '+error.message));}
  renderSettingsSections();$('#appearanceError').textContent=settingsFeedback[settingsSection]||'';
  $('#resetAppSettings').classList.toggle('hidden',settingsSection!=='charts');updateAppearanceActions();redrawAppearance();
 }

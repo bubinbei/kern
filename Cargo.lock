@@ -92,6 +92,7 @@ dependencies = [
  "crc32fast",
  "kern-backup",
  "kern-engine",
+ "kern-im2480",
  "kern-plugins",
  "kern-protocol",
  "serde_json",
@@ -130,6 +131,7 @@ dependencies = [
 name = "kern-launch"
 version = "0.1.0"
 dependencies = [
+ "kern-plugins",
  "kern-protocol",
  "serde_json",
 ]

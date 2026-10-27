@@ -1,5 +1,7 @@
 # KERN core: a guide without specialist prerequisites
 
+Profile settings are separate from the package. For folder selection, IM2480 migration markers and Start with KERN versus Stop now, see [Profiles and startup](PROFILE_STARTUP.md). New profiles keep IM2480 disabled; opening the application never creates test calibration.
+
 For measurement, backup, settings and log locations, size/acknowledged-position explanations and Explorer actions, see [Data and files](DATA_FILES.md). Inventory neither replaces backup nor creates a consistent portable copy.
 
 After A01, primary redb history uses segments without automatic deletion. What A01 means, the former 4 GiB stoppage, checkpoints/restart and full-profile transfer are explained in [the lifecycle guide/contract](STORAGE_LIFECYCLE.md). This stage does not update the working bundle; the earlier KJN description below retains its scope.

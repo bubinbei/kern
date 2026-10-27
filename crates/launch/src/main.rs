@@ -19,7 +19,7 @@ fn rpc(e: &Endpoint, r: Request) -> io::Result<Reply> {
 }
 fn run() -> io::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    validate_options(&args, &["--profile", "--open"])?;
+    validate_options(&args, &["--profile", "--open", "--action"])?;
     let root = std::env::current_exe()?
         .parent()
         .ok_or_else(|| io::Error::other("Executable directory missing"))?
@@ -28,13 +28,37 @@ fn run() -> io::Result<()> {
         .windows(2)
         .find(|v| v[0] == "--profile")
         .map(|v| PathBuf::from(&v[1]))
-        .unwrap_or(root.join("data/prototype"));
+        .map(Ok)
+        .unwrap_or_else(|| kern_plugins::startup::default_profile(&root))?;
+    let action = args
+        .windows(2)
+        .find(|v| v[0] == "--action")
+        .map_or("start", |v| v[1].as_str());
+    if !matches!(action, "start" | "stop" | "status" | "check") {
+        return Err(io::Error::other("action must be start/stop/status/check"));
+    }
+    if action != "start" {
+        let output = Command::new(root.join("kern-core.exe"))
+            .arg(action)
+            .arg("--profile")
+            .arg(&profile)
+            .output()?;
+        use std::io::Write;
+        std::io::stdout().write_all(&output.stdout)?;
+        std::io::stderr().write_all(&output.stderr)?;
+        return if output.status.success() {
+            Ok(())
+        } else {
+            Err(io::Error::other("Core command failed; inspect output"))
+        };
+    }
     fs::create_dir_all(&profile)?;
     let profile = profile.canonicalize()?;
-    if load_endpoint(&profile)
-        .and_then(|e| call(&e, Request::Status))
-        .is_err()
-    {
+    let started_core = !matches!(
+        load_endpoint(&profile).and_then(|e| call(&e, Request::Status)),
+        Ok(Reply::Status { .. })
+    );
+    if started_core {
         let log = OpenOptions::new()
             .create(true)
             .append(true)
@@ -68,61 +92,47 @@ fn run() -> io::Result<()> {
         }
         thread::sleep(Duration::from_millis(100));
     };
-    let Reply::Calibration { revision, .. } = rpc(&endpoint, Request::Calibration)? else {
-        return Err(io::Error::other("Calibration API unavailable"));
+    // Reopening the UI never replays a hard-coded start list or edits calibration.
+    let Reply::StartupPolicy { policy } = rpc(&endpoint, Request::StartupPolicy)? else {
+        return Err(io::Error::other(
+            "Startup policy unavailable; core continues, inspect system shell",
+        ));
     };
-    if revision == 0 {
-        let mut map: CalibrationMap =
-            serde_json::from_slice(&fs::read(root.join("calibration.example.json"))?)?;
-        let cfg: serde_json::Value =
-            serde_json::from_slice(&fs::read(root.join("plugins/im2480/config.json"))?)?;
-        let source = cfg["source_id"]
-            .as_str()
-            .ok_or_else(|| io::Error::other("IM2480 source_id missing"))?;
-        let slot = cfg["modules"][0]["slot"]
-            .as_u64()
-            .filter(|v| *v < 16)
-            .ok_or_else(|| io::Error::other("First module slot missing"))?;
-        for p in &mut map.parameters {
-            p.source = source.into();
-            p.channel += (slot as u16) * 6;
-        }
-        if let Reply::Error { message, .. } = rpc(
-            &endpoint,
-            Request::SaveCalibration {
-                expected_revision: 0,
-                map,
-            },
-        )? {
-            return Err(io::Error::other(message));
-        }
-    }
-    for id in ["processor", "csv", "backup", "charts"] {
-        start(&endpoint, id)?;
-    }
-    let deadline = Instant::now() + Duration::from_secs(10);
-    loop {
-        if let Reply::Calibration {
-            revision,
-            active_revision,
-            ..
-        } = rpc(&endpoint, Request::Calibration)?
-            && revision > 0
-            && revision == active_revision
-        {
-            break;
-        }
-        if Instant::now() > deadline {
-            return Err(io::Error::other("Interpreter did not activate calibration"));
-        }
-        thread::sleep(Duration::from_millis(100));
-    }
-    start(&endpoint, "im2480")?;
     let ui = profile.join("charts-endpoint.json");
     let deadline = Instant::now() + Duration::from_secs(10);
     let url = loop {
+        let chart_pid = match rpc(&endpoint, Request::Plugins)? {
+            Reply::Plugins { plugins, .. } => {
+                if plugins
+                    .iter()
+                    .any(|p| p.id == "kern.shell" && p.state == "closed")
+                {
+                    let _ = rpc(
+                        &endpoint,
+                        Request::PluginControl {
+                            id: "kern.shell".into(),
+                            action: PluginAction::Start,
+                        },
+                    );
+                }
+                let pid = plugins
+                    .iter()
+                    .find(|p| p.id == "charts" && p.state == "running")
+                    .and_then(|p| p.pid);
+                if pid.is_none() && (!started_core || policy.plugins.get("charts") != Some(&true)) {
+                    println!(
+                        "KERN core running; chart host remains stopped. Profile: {}",
+                        profile.display()
+                    );
+                    return Ok(());
+                }
+                pid
+            }
+            _ => None,
+        };
         if let Ok(bytes) = fs::read(&ui)
             && let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes)
+            && value["pid"].as_u64() == chart_pid.map(u64::from)
             && let Some(url) = value["url"].as_str()
         {
             break url.to_owned();
@@ -141,18 +151,6 @@ fn run() -> io::Result<()> {
     }
     println!("KERN prototype running. Profile: {}", profile.display());
     Ok(())
-}
-fn start(e: &Endpoint, id: &str) -> io::Result<()> {
-    match rpc(
-        e,
-        Request::PluginControl {
-            id: id.into(),
-            action: PluginAction::Start,
-        },
-    )? {
-        Reply::Accepted => Ok(()),
-        other => Err(io::Error::other(format!("Cannot start {id}: {other:?}"))),
-    }
 }
 fn open_window(profile: &Path, url: &str) -> io::Result<()> {
     let paths = [

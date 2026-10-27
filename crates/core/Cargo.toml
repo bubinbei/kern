@@ -12,6 +12,7 @@ kern-engine.workspace = true
 serde_json.workspace = true
 crc32fast.workspace = true
 kern-plugins = { path = "../plugins" }
+kern-im2480 = { path = "../im2480" }
 
 [lints]
 workspace = true

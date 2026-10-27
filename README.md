@@ -8,7 +8,7 @@
 
 The first core slice 0.1.0 and a separate native Windows shell with menus, settings and package management are implemented: a separate process, raw-batch validation, CRC journal with disk acknowledgements, recovery, status and freshness settings. Hardware sources, the interpreter and working formats connect as separate components; the mandatory recovery journal keeps recording inputs when calculations or the interface fail.
 
-**First end-to-end prototype:** IM2480 → redb → calibration → uPlot charts, CSV and backup. [Launch and limits](docs/en/PROTOTYPE.md). Locally: `Start-Prototype.cmd`; initial maps are test-only.
+**First end-to-end prototype:** IM2480 → redb → calibration → uPlot charts, CSV and backup. [Launch and limits](docs/en/PROTOTYPE.md). Locally: `Start-Prototype.cmd`; new profiles require port/map setup and keep hardware acquisition disabled.
 
 [Plain-language core guide](docs/en/CORE_GUIDE.md) · [Validation](docs/en/CORE_VALIDATION.md) · [Architecture](docs/en/ARCHITECTURE.md) · [Stages and acceptance](docs/en/ROADMAP.md) · [Style](docs/en/BRANDING.md) · [Material provenance](docs/en/MATERIALS.md)
 

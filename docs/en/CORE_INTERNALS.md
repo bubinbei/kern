@@ -1,5 +1,7 @@
 # Current core 0.1 technical contract
 
+U5 management adds StartupPolicy/SaveStartupPolicy and PluginConfiguration/SavePluginConfiguration outside the state actor/disk worker. Desired policy is versioned/atomic; current wanted/safe mode stays separate. The built-in IM2480 bootstrap provider invokes safe Config code, not acquisition/COM. Schemas, bounds and provider-SDK limits: [PROFILE_STARTUP](PROFILE_STARTUP.md).
+
 After A01, primary redb history uses segments without automatic deletion. What A01 means, the former 4 GiB stoppage, checkpoints/restart and full-profile transfer are explained in [the lifecycle guide/contract](STORAGE_LIFECYCLE.md). This stage does not update the working bundle; the earlier KJN description below retains its scope.
 
 

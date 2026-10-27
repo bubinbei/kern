@@ -1,6 +1,6 @@
 # Repairing KERN's interface, settings, and file overview
 
-Status: **U0–U4 completed on 2026-10-27; U5–U7 remain**. The overall work is not complete. Prepared on 2026-10-26 against revision `b086bdf`. Basis: the [audit](AUDIT_2026-10-26.md) and the owner's report that settings are not retained and file locations are unclear.
+Status: **U0–U5 completed on 2026-10-27; U6–U7 remain**. The overall work is not complete. Prepared on 2026-10-26 against revision `b086bdf`. Basis: the [audit](AUDIT_2026-10-26.md) and the owner's report that settings are not retained and file locations are unclear.
 
 This document deliberately specifies the order, boundaries, and validation for each step. The next implementer must complete one stage at a time, preserve the existing interface, and not declare success based on a successful build alone.
 
@@ -45,6 +45,16 @@ The registry now includes the system Data and files screen; backup/CSV workspace
 One background worker starts measurements at most every five seconds; directory scans continue in steps of 400 entries/40 ms, depth four/queue 256. The native bridge accepts artifact ID + action only, resolves again and refuses missing/traversal/junction paths. Win32 Shell calls stay in the existing OS boundary and create nothing. QA-folder opening/CSV selection calls succeeded; visual selection was not inspected. Detailed explanation, API, limits and commands: [DATA_FILES](DATA_FILES.md).
 
 [U4 report](../validation/file-inventory-20261027.json): eight browser/bridge groups with real synthetic writers; plugin catalog and UI faults use API injection. 78 Rust/13 Python, fmt/clippy/release, exact stationary collection accounting, incremental scans, safe path resolution and earlier UI/storage/CSV checks. Development defects in `.tail` naming and Windows Shell path spelling were fixed before final acceptance. Working profile/COM/dist remain unchanged; consistent-copy export, retention and U5–U7 remain. Next: U5 startup/profile migration.
+
+## Completed stage U5
+
+IM2480 configuration belongs to profile `plugins/im2480/config.json`. Migration validates Config, publishes a no-replace copy and then a marker; preserves the source, reports pre-marker conflicts and treats the profile as authoritative afterward. Old manifests and retained configuration after manifest replacement are supported. A running owner prevents migration; the stopped provider permits setup without COM. Live apply/rollback stays in IM2480.
+
+`startup-policy.json` owns desired startup while supervision owns current processes. Saving neither starts nor stops them; stop does not change checkboxes; rescan/reopening cannot cancel stop; full restart reapplies policy. A marker before history distinguishes new profiles from legacy imports across interruption. New profiles never silently start IM2480 or create test calibration. Unknown/corrupt metadata is preserved and optional startup refused. Shell is mandatory; recovery is bounded to 3 launches/60 seconds.
+
+Launcher uses explicit profile → existing portable `data/prototype` → LOCALAPPDATA for new installations. Packaging contains defaults, preserves older mutable configuration and excludes it from resources. Working dist is unchanged. Detailed files, explanation, API and limits: [PROFILE_STARTUP](PROFILE_STARTUP.md).
+
+[U5 report](../validation/startup-profile-20261027.json): nine process groups and four browser groups in an isolated QA bundle, two profiles/different cwd, real supervisor/host/launcher and synthetic probe instead of IM2480. Covers stop/restart/safe mode, old/new manifests, repackaging, unknown policy with continued raw, conflicts/lost POST and reload; served assets/seven executable hashes. 84 Rust/13 Python, fmt/clippy/release and UI/desktop/storage/backup regressions. COM/live rollback, working profile/dist and hardware/endurance acceptance remain separate. Next U6; the whole plan is not complete.
 
 ## Separate A01 repair before U4
 

@@ -13,6 +13,15 @@ pub fn state(profile: &Path, endpoint: &Endpoint) -> io::Result<Value> {
     };
     let mut snapshot = control::read_json(&profile.join("im2480/status.json"), 131072).ok();
     let running = plugin.state == "running";
+    let configuration = match call(
+        endpoint,
+        Request::PluginConfiguration {
+            id: "im2480".into(),
+        },
+    ) {
+        Ok(Reply::PluginConfiguration { configuration, .. }) => json!({"saved":configuration}),
+        other => json!({"error":format!("Configuration unavailable: {other:?}")}),
+    };
     if running
         && snapshot
             .as_ref()
@@ -21,7 +30,7 @@ pub fn state(profile: &Path, endpoint: &Endpoint) -> io::Result<Value> {
         snapshot = None;
     }
     Ok(
-        json!({"result":"im2480","installed":true,"running":running,"pid":plugin.pid,"state":snapshot}),
+        json!({"result":"im2480","installed":true,"running":running,"pid":plugin.pid,"state":snapshot,"configuration":configuration}),
     )
 }
 pub fn command(profile: &Path, endpoint: &Endpoint, body: &[u8]) -> io::Result<Value> {

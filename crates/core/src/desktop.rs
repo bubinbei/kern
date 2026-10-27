@@ -76,6 +76,44 @@ fn kill_owned(process: &mut Child) {
     let _ = process.kill();
     let _ = process.wait();
 }
+fn config_view(profile: &std::path::Path, p: &Package) -> io::Result<serde_json::Value> {
+    if p.manifest.id != "im2480" {
+        return Err(io::Error::other(
+            "This plugin has no native configuration provider",
+        ));
+    }
+    let (legacy, defaults) =
+        kern_im2480::profile_config::package_inputs(&p.directory, &p.manifest.args)?;
+    kern_im2480::profile_config::inspect(profile, legacy.as_deref(), Some(&defaults))
+}
+fn plugin_args(profile: &std::path::Path, p: &Package) -> io::Result<Vec<String>> {
+    if p.manifest.id != "im2480" {
+        return Ok(p.manifest.args.clone());
+    }
+    let (legacy, defaults) =
+        kern_im2480::profile_config::package_inputs(&p.directory, &p.manifest.args)?;
+    kern_im2480::profile_config::prepare(profile, legacy.as_deref(), Some(&defaults))?;
+    let mut args = vec![];
+    let mut skip = false;
+    for a in &p.manifest.args {
+        if skip {
+            skip = false;
+            continue;
+        }
+        if a == "--config" {
+            skip = true;
+            continue;
+        }
+        args.push(a.clone());
+    }
+    args.push("--config".into());
+    args.push(
+        kern_im2480::profile_config::path(profile)
+            .to_string_lossy()
+            .into_owned(),
+    );
+    Ok(args)
+}
 
 pub struct Desktop {
     pub sender: Management,
@@ -110,6 +148,7 @@ impl Desktop {
             let mut retry_at = Instant::now();
             let mut scan_catalog = true;
             let mut check_processor = Instant::now();
+            let mut initial_catalog = true;
             let mut progress_at = Instant::now();
             let mut last_position = 0;
             while !stop_thread.load(Ordering::Acquire) {
@@ -118,18 +157,38 @@ impl Desktop {
                     match discover(&root) {
                         Ok((packages, errors)) => {
                             // Never replace a running package's contract or forget its owned handle.
-                            entries.retain(|_, e| e.process.is_some());
+                            entries.retain(|id, e| {
+                                e.process.is_some() || packages.iter().any(|p| &p.manifest.id == id)
+                            });
+                            let policy = kern_plugins::startup::read(&profile);
+                            let policy_error = policy.as_ref().err().map(ToString::to_string);
                             for package in packages {
-                                entries.entry(package.manifest.id.clone()).or_insert(Entry {
-                                    package,
-                                    process: None,
-                                    detail: String::new(),
-                                    wanted: false,
-                                    retry_at: now,
-                                    attempts: VecDeque::new(),
-                                });
+                                let wanted = initial_catalog
+                                    && policy.as_ref().is_ok_and(|p| {
+                                        p.plugins.get(&package.manifest.id) == Some(&true)
+                                    });
+                                entries
+                                    .entry(package.manifest.id.clone())
+                                    .and_modify(|entry| {
+                                        if entry.process.is_none() {
+                                            entry.package = package.clone();
+                                        }
+                                    })
+                                    .or_insert(Entry {
+                                        package,
+                                        process: None,
+                                        detail: String::new(),
+                                        wanted,
+                                        retry_at: now,
+                                        attempts: VecDeque::new(),
+                                    });
                             }
-                            diagnostic = errors.join("\n");
+                            diagnostic = errors
+                                .into_iter()
+                                .chain(policy_error)
+                                .collect::<Vec<_>>()
+                                .join("\n");
+                            initial_catalog = false;
                         }
                         Err(e) => diagnostic = e.to_string(),
                     }
@@ -182,7 +241,12 @@ impl Desktop {
                                 {
                                     return Err(io::Error::other("Package changed; rescan first"));
                                 }
-                                spawn(&p.executable, &p.manifest.args, &profile, &p.directory)
+                                spawn(
+                                    &p.executable,
+                                    &plugin_args(&profile, &p)?,
+                                    &profile,
+                                    &p.directory,
+                                )
                             }) {
                                 Ok(child) => {
                                     entry.process = Some(Running {
@@ -326,6 +390,63 @@ impl Desktop {
                             diagnostic: diagnostic.clone(),
                         }
                     }
+                    Request::StartupPolicy => match kern_plugins::startup::read(&profile) {
+                        Ok(policy) => Reply::StartupPolicy { policy },
+                        Err(e) => Reply::error("startup_policy", e.to_string()),
+                    },
+                    Request::SaveStartupPolicy {
+                        expected_revision,
+                        plugins,
+                    } => match kern_plugins::startup::save(&profile, expected_revision, plugins) {
+                        Ok(policy) => Reply::StartupPolicy { policy },
+                        Err(e) => Reply::error(
+                            if e.kind() == io::ErrorKind::AlreadyExists {
+                                "revision_conflict"
+                            } else {
+                                "startup_policy"
+                            },
+                            e.to_string(),
+                        ),
+                    },
+                    Request::PluginConfiguration { id } => match entries
+                        .get(&id)
+                        .ok_or_else(|| io::Error::other("Plugin is not installed"))
+                        .and_then(|e| config_view(&profile, &e.package))
+                    {
+                        Ok(configuration) => Reply::PluginConfiguration { id, configuration },
+                        Err(e) => Reply::error("plugin_configuration", e.to_string()),
+                    },
+                    Request::SavePluginConfiguration {
+                        id,
+                        expected,
+                        config,
+                    } => {
+                        let result = (|| -> io::Result<serde_json::Value> {
+                            let entry = entries
+                                .get(&id)
+                                .ok_or_else(|| io::Error::other("Plugin is not installed"))?;
+                            if id != "im2480" || entry.process.is_some() {
+                                return Err(io::Error::other(
+                                    "Stop IM2480 before saving through the stopped configuration provider",
+                                ));
+                            }
+                            let (legacy, defaults) = kern_im2480::profile_config::package_inputs(
+                                &entry.package.directory,
+                                &entry.package.manifest.args,
+                            )?;
+                            kern_im2480::profile_config::save_stopped(
+                                &profile,
+                                legacy.as_deref(),
+                                Some(&defaults),
+                                &serde_json::from_value(expected)?,
+                                &serde_json::from_value(config)?,
+                            )
+                        })();
+                        match result {
+                            Ok(configuration) => Reply::PluginConfiguration { id, configuration },
+                            Err(e) => Reply::error("plugin_configuration", e.to_string()),
+                        }
+                    }
                     Request::PluginControl {
                         action: PluginAction::Rescan,
                         ..
@@ -347,8 +468,7 @@ impl Desktop {
                         } else if let Some(entry) = entries.get_mut(&id) {
                             match action {
                                 PluginAction::Start if entry.process.is_none() => {
-                                    entry.wanted =
-                                        matches!(id.as_str(), "processor" | "csv" | "backup");
+                                    entry.wanted = true;
                                     entry.attempts.clear();
                                     entry.attempts.push_back(now);
                                     // Reload and compare the installed manifest immediately before execution.
@@ -362,7 +482,7 @@ impl Desktop {
                                         }
                                         spawn(
                                             &p.executable,
-                                            &p.manifest.args,
+                                            &plugin_args(&profile, &p)?,
                                             &profile,
                                             &p.directory,
                                         )

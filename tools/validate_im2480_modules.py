@@ -48,6 +48,8 @@ def main():
         assert mutate(profile,'save_calibration',expected_revision=0,map=calibration)['result']=='durable'
         for name in ['processor','csv','backup','im2480','charts']:start(name)
         wait(lambda:state()['raw_batches']>=6);wait(lambda:(profile/'charts-endpoint.json').exists());wait(lambda:management()['report']['phase']=='polling')
+        assert json.loads(config_path.read_text())==config
+        config_path=profile/'plugins/im2480/config.json'
         pid=plugin('im2480')['pid'];checks.append('managed package acquisition with owned COM; control status and native port enumeration')
         with (qa/'browser-console.log').open('wb') as log:
             result=subprocess.run(['node','tools/validate_im2480_modules_browser.cjs',str(profile),str(qa)],stdout=log,stderr=log,cwd=ROOT,timeout=120)

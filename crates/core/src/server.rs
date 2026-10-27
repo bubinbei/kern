@@ -88,6 +88,10 @@ fn client(
             if matches!(
                 envelope.request,
                 Request::Plugins
+                    | Request::StartupPolicy
+                    | Request::SaveStartupPolicy { .. }
+                    | Request::PluginConfiguration { .. }
+                    | Request::SavePluginConfiguration { .. }
                     | Request::PluginControl { .. }
                     | Request::ShellPulse { .. }
                     | Request::ShellClosed { .. }
@@ -147,6 +151,14 @@ pub fn serve(
         return Err(io::Error::other("Only loopback IPC is supported"));
     }
     let _lock = ProfileLock::acquire(profile)?;
+    let startup =
+        kern_plugins::startup::ensure(profile, kern_plugins::startup::has_history(profile));
+    if let Err(error) = startup
+        && !profile.join(kern_plugins::startup::FILE).exists()
+        && !profile.join(kern_plugins::startup::MARKER).exists()
+    {
+        return Err(error);
+    }
     if profile.join("import-incomplete").exists() {
         return Err(io::Error::other(
             "Interrupted import; preserve this profile and restore into a new directory",

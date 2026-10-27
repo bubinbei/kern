@@ -237,6 +237,40 @@ fn handle(
         ("GET", "/api/snapshot") => Request::Snapshot,
         ("GET", "/api/calibration") => Request::Calibration,
         ("GET", "/api/plugins") => Request::Plugins,
+        ("GET", "/api/startup-policy") => Request::StartupPolicy,
+        ("POST", "/api/startup-policy") => {
+            let value: serde_json::Value = serde_json::from_slice(&body)?;
+            if !profile_files::fields(&value, &["expected_revision", "plugins"]) {
+                return respond(
+                    s,
+                    "400 Bad Request",
+                    "text/plain",
+                    b"Expected revision and startup plugins only",
+                );
+            }
+            Request::SaveStartupPolicy {
+                expected_revision: value["expected_revision"]
+                    .as_u64()
+                    .ok_or_else(|| io::Error::other("Startup revision required"))?,
+                plugins: serde_json::from_value(value["plugins"].clone())?,
+            }
+        }
+        ("POST", "/api/im2480/configuration") => {
+            let value: serde_json::Value = serde_json::from_slice(&body)?;
+            if !profile_files::fields(&value, &["expected", "config"]) {
+                return respond(
+                    s,
+                    "400 Bad Request",
+                    "text/plain",
+                    b"Expected IM2480 configuration and draft only",
+                );
+            }
+            Request::SavePluginConfiguration {
+                id: "im2480".into(),
+                expected: value["expected"].clone(),
+                config: value["config"].clone(),
+            }
+        }
         ("POST", "/api/calibration") => {
             let v: serde_json::Value = serde_json::from_slice(&body)?;
             Request::SaveCalibration {

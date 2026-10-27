@@ -11,17 +11,18 @@ function imBindingLabel(p){const module=imConfigured().find(m=>m.slot===Math.flo
 function imSame(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 async function refreshIM2480(force=false){
  try{imData=await api('im2480/status');if(!imData.installed){imNote('Пакет IM2480 отсутствует');return;}
-  const state=imData.state;
-  if(state&&(!imConfig||force)){imConfig=cloneMap(state.config);imBaseConfig=cloneMap(state.config);imConfigDirty=false;$('#imPort').value=imConfig.port;}
+  const state=imData.state,savedConfig=imData.running?state?.config:imData.configuration?.saved?.config;
+  if(savedConfig&&(!imConfig||force)){imConfig=cloneMap(savedConfig);imBaseConfig=cloneMap(savedConfig);imConfigDirty=false;$('#imPort').value=imConfig.port;}
   if(!imMap||force){const c=await api('calibration');imMap=cloneMap(c.map);imMapRevision=c.revision;imMapDirty=false;}
-  if(state&&!imConfigDirty&&!imSame(imBaseConfig,state.config)){imConfig=cloneMap(state.config);imBaseConfig=cloneMap(state.config);$('#imPort').value=imConfig.port;}
+  if(savedConfig&&!imConfigDirty&&!imSame(imBaseConfig,savedConfig)){imConfig=cloneMap(savedConfig);imBaseConfig=cloneMap(savedConfig);$('#imPort').value=imConfig.port;}
   if(!imMapDirty&&revision>imMapRevision){imMap=cloneMap(map);imMapRevision=revision;}
   const ports=state?.ports||[];$('#imPorts').replaceChildren(...ports.map(p=>new Option(p,p)));
   const phase=state?.report?.phase;$('#imStatus').textContent=imData.running?(phase==='polling'?`● ${state.config.port} · ${state.config.baud} · приём`:`● ${phase||'Запуск…'} · ${state?.report?.last_error||''}`):'Приём остановлен';
   $('#imRun').textContent=imData.running?'Остановить приём':'Запустить приём';
   const scan=state?.scan;$('#imProgress').textContent=scan?.checked!=null?`${scan.active?'Поиск':'Поиск завершён'}: ${scan.checked} / ${scan.to-scan.from+1} · найдено ${scan.found?.length||0}${scan.cancelled?' · остановлен':''}`:'';
   $('#imStopScan').disabled=!scan?.active||imBusy;$('#imScan').disabled=!imData.running||!state||imConfigDirty||imBusy||scan?.active;
-  $('#imApply').disabled=imBusy||!imData.running||(!imMapDirty&&!imConfigDirty);$('#imSettings').disabled=!imConfig||imBusy;$('#imRun').disabled=imBusy;
+  $('#imApply').disabled=imBusy||(!imMapDirty&&!imConfigDirty);$('#imSettings').disabled=!imConfig||imBusy;$('#imRun').disabled=imBusy||(!imData.running&&imConfigDirty);
+  if(imData.configuration?.error)imNote(imData.configuration.error);
   $('#imDirty').textContent=imMapDirty||imConfigDirty?'Есть изменения схемы':'';
   if(imMapDirty&&revision!==imMapRevision)imNote('Карта изменена другим редактором. Перечитайте перед применением.');
   const topology=JSON.stringify([imConfig,imMap,state?.scan?.found?.map(d=>d.address)]);
@@ -37,7 +38,7 @@ function drawIMWires(){
  if(imDrag?.moved){const node=imPortNode(imDrag.side,imDrag.id);if(node){const rect=board.getBoundingClientRect();wire(imPoint(node),{x:imDrag.mx-rect.left,y:imDrag.my-rect.top},'#fabd2f',true);}}
 }
 function scheduleIMWires(){if(!imWireFrame)imWireFrame=requestAnimationFrame(()=>{imWireFrame=0;if(uiModule('im2480')?.active)uiSync('im2480',drawIMWires);});}
-function imMarkChanged(){imMapDirty=true;imTopology='';renderIMBoard();$('#imApply').disabled=!imData?.running;$('#imDirty').textContent='Есть изменения схемы';}
+function imMarkChanged(){imMapDirty=true;imTopology='';renderIMBoard();$('#imApply').disabled=imBusy;$('#imDirty').textContent='Есть изменения схемы';}
 function connectIM(a,b){if(a.side===b.side)return;const input=a.side==='input'?a:b,output=a.side==='output'?a:b,p=imMap.parameters.find(p=>p.id===input.id);if(!p)return;p.source=imSource();p.channel=Number(output.id);p.enabled=p.points.length>=2;if(!p.enabled)imNote('Канал назначен. Задайте точки калибровки в настройке параметра.');imSelection=null;imMarkChanged();}
 function unlinkIM(side,id){if(!imMap)return;for(const p of imMap.parameters)if(side==='input'?p.id===id:p.source===imSource()&&p.channel===Number(id)){p.enabled=false;if(!p.points.length)p.source='unassigned';}imSelection=null;imMarkChanged();}
 function makeIMPort(side,id){
@@ -86,11 +87,13 @@ function setupIM2480(scope){
  $('#imPort').onchange=e=>{if(!imConfig)return;imConfig.port=e.target.value.trim().toUpperCase();imConfigDirty=!imSame(imConfig,imBaseConfig);refreshIM2480();};
  $('#imReload').onclick=()=>{imTopology='';refreshIM2480(true);};
  $('#imScan').onclick=()=>sendIMAction({action:'scan',from:1,to:100});$('#imStopScan').onclick=()=>sendIMAction({action:'stop_scan'});
- $('#imRun').onclick=async()=>{try{await api('control',{id:'im2480',action:imData?.running?'stop':'start'});setTimeout(()=>refreshIM2480(true),350);}catch(e){imNote(e.message);}};
+ $('#imRun').onclick=async()=>{if(!imData?.running&&imConfigDirty){imNote('Сначала примените или отмените настройки линии.');return;}try{await api('control',{id:'im2480',action:imData?.running?'stop':'start'});setTimeout(()=>refreshIM2480(false),350);}catch(e){imNote(e.message);}};
  $('#imParameters').onclick=()=>navigateUI('calibration');
  $('#imApply').onclick=async()=>{
   if(imBusy)return;if(dirty){imNote('Сначала примените или отмените черновик на экране настройки параметров.');return;}
-  if(imConfigDirty){const desired=cloneMap(imConfig);if(!await sendIMAction({action:'apply',expected:imBaseConfig,config:desired}))return;imConfig=desired;imBaseConfig=cloneMap(desired);imConfigDirty=false;}
+  if(imConfigDirty){const desired=cloneMap(imConfig);if(imData.running){if(!await sendIMAction({action:'apply',expected:imBaseConfig,config:desired}))return;}else{
+   setIMBusy(true);try{try{await api('im2480/configuration',{expected:imBaseConfig,config:desired});}catch(e){const check=await api('im2480/status');if(!imSame(check.configuration?.saved?.config,desired))throw e;}imNote('Настройки сохранены в профиле. COM-порт не открывался.');}catch(e){imNote(e.message);return;}finally{setIMBusy(false);}
+  }imConfig=desired;imBaseConfig=cloneMap(desired);imConfigDirty=false;}
   if(imMapDirty){setIMBusy(true);$('#imApply').disabled=true;try{await api('calibration',{expected_revision:imMapRevision,map:imMap});const current=await api('calibration');imMap=cloneMap(current.map);imMapRevision=current.revision;imMapDirty=false;note('Связи сохранены; ожидается применение интерпретатором');await refresh();}catch(e){imNote('Связи не сохранены: '+e.message);}finally{setIMBusy(false);}}
   await refreshIM2480();
  };
@@ -98,6 +101,6 @@ function setupIM2480(scope){
  $('#imCfgAdd').onclick=()=>{if(imDialogModules.length>=16)return;const slot=imFreeSlot(imDialogModules),address=Array.from({length:247},(_,i)=>i+1).find(n=>!imDialogModules.some(m=>m.address===n));if(slot==null){$('#imCfgError').textContent='Резерв постоянных слотов исчерпан';return;}imDialogModules.push({address,slot});renderIMConfigModules();};
  $('#imCfgCancel').onclick=()=>$('#imConfigDialog').close();$('#imCfgAccept').onclick=()=>{try{const next={...imConfig,port:$('#imCfgPort').value.trim().toUpperCase(),baud:Number($('#imCfgBaud').value),timeout_ms:numberInput($('#imCfgTimeout').value),poll_interval_ms:numberInput($('#imCfgInterval').value),modules:cloneMap(imDialogModules)};
   if(!/^COM[1-9]\d*$/.test(next.port)||next.timeout_ms<50||next.timeout_ms>2000||next.poll_interval_ms<100||next.poll_interval_ms>60000||!next.modules.length||new Set(next.modules.map(m=>m.address)).size!==next.modules.length||new Set(next.modules.map(m=>m.slot)).size!==next.modules.length||next.modules.some(m=>!Number.isInteger(m.address)||m.address<1||m.address>247||!Number.isInteger(m.slot)||m.slot<0||m.slot>15))throw Error('Проверьте порт, тайм-аут, адреса 1–247 и уникальные слоты 0–15');
-  imConfig=next;imConfigDirty=!imSame(next,imBaseConfig);$('#imPort').value=next.port;imTopology='';$('#imConfigDialog').close();refreshIM2480();}catch(e){$('#imCfgError').textContent=e.message;}};
+  imConfig=next;imConfigDirty=!imSame(next,imBaseConfig);$('#imPort').value=next.port;$('#imRun').disabled=!imData?.running&&imConfigDirty;imTopology='';$('#imConfigDialog').close();refreshIM2480();}catch(e){$('#imCfgError').textContent=e.message;}};
  $('#imDetailsClose').onclick=()=>$('#imDetails').close();scope.observe(new ResizeObserver(scheduleIMWires),$('#imBoard'));scope.event($('.imBoardScroll'),'scroll',scheduleIMWires);scope.event($('.imInputs'),'scroll',scheduleIMWires);
 }

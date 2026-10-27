@@ -527,8 +527,8 @@ fn execute() -> io::Result<()> {
         println!("{}", serde_json::to_string_pretty(&value)?);
         return Ok(());
     }
-    let config = Config::load(Path::new(&argument(&args, "--config")?))?;
     if command == "check" {
+        let config = Config::load(Path::new(&argument(&args, "--config")?))?;
         println!(
             "{}",
             serde_json::json!({"valid":true,"source":config.source_id,"port":config.port,"channels":config.channels().len()})
@@ -544,14 +544,19 @@ fn execute() -> io::Result<()> {
         return Err(io::Error::other("cycles exceeds 1000000"));
     }
     let profile = PathBuf::from(argument(&args, "--profile")?);
+    fs::create_dir_all(&profile)?;
+    let profile = profile.canonicalize()?;
+    let legacy = args
+        .windows(2)
+        .find(|v| v[0] == "--config")
+        .map(|v| PathBuf::from(&v[1]));
+    let defaults = std::env::current_exe()?.with_file_name("config.example.json");
+    kern_im2480::profile_config::prepare(&profile, legacy.as_deref(), Some(&defaults))?;
+    let config_path = kern_im2480::profile_config::path(&profile);
+    let config = Config::load(&config_path)?;
     #[cfg(windows)]
     {
-        run(
-            &config,
-            &profile,
-            Path::new(&argument(&args, "--config")?),
-            cycles,
-        )
+        run(&config, &profile, &config_path, cycles)
     }
     #[cfg(not(windows))]
     {

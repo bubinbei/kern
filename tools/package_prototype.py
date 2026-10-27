@@ -1,4 +1,4 @@
-"""Package the independent redb/uPlot prototype; preserve profiles and local COM settings."""
+"""Package executables/resources/defaults; never overwrite mutable profile configuration."""
 from __future__ import annotations
 import argparse,hashlib,json,shutil,subprocess
 from pathlib import Path
@@ -14,8 +14,9 @@ def copy_file(source,target):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path)
+    parser.add_argument('--output',type=Path,default=ROOT/'dist/Kern-Prototype-0.1.0')
     args=parser.parse_args()
-    bundle=ROOT/'dist/Kern-Prototype-0.1.0'
+    bundle=args.output.resolve()
     bundle.mkdir(parents=True,exist_ok=True)
     metadata=json.loads(subprocess.check_output(['cargo','metadata','--locked','--format-version','1'],cwd=ROOT))
     inventory=[]
@@ -43,12 +44,11 @@ def main():
         folder=bundle/'plugins'/name;folder.mkdir(parents=True,exist_ok=True)
         copy_file(ROOT/'plugins'/name/'plugin.json',folder/'plugin.json')
         copy_file(ROOT/'target/release'/exe,folder/exe)
-    config=bundle/'plugins/im2480/config.json'
-    if not config.exists():
-        value=json.loads((args.config if args.config else ROOT/'plugins/im2480/config.example.json').read_text(encoding='utf8'))
-        config.write_text(json.dumps(value,indent=2)+'\n',encoding='utf8')
-    subprocess.run([str(ROOT/'target/release/im2480.exe'),'check','--config',str(config)],check=True,capture_output=True)
-    copy_file(ROOT/'plugins/im2480/config.example.json',config.with_name('config.example.json'))
+    if args.config:
+        subprocess.run([str(ROOT/'target/release/im2480.exe'),'check','--config',str(args.config.resolve())],check=True,capture_output=True)
+    copy_file(args.config if args.config else ROOT/'plugins/im2480/config.example.json',bundle/'plugins/im2480/config.example.json')
+    # An old portable install may still contain config.json. Keep its bytes for
+    # migration; never overwrite it or include it as a shipped package resource.
     copy_file(ROOT/'plugins/calibration.example.json',bundle/'calibration.example.json')
     shutil.copytree(ROOT/'third_party/licenses',bundle/'third_party/licenses',dirs_exist_ok=True)
     dest=bundle/'third_party/uplot-1.6.32';dest.mkdir(parents=True,exist_ok=True)
@@ -59,13 +59,15 @@ def main():
             dest=bundle/rel;dest.parent.mkdir(parents=True,exist_ok=True);copy_file(source,dest)
     for name,command in {
         'Start-Kern.cmd':'kern-launch.exe',
-        'Stop-Kern.cmd':'kern-core.exe stop --profile "%~dp0data\\prototype"',
-        'Status.cmd':'kern-core.exe status --profile "%~dp0data\\prototype"',
-        'Check-Data.cmd':'kern-core.exe check --profile "%~dp0data\\prototype"',
+        'Stop-Kern.cmd':'kern-launch.exe --action stop',
+        'Status.cmd':'kern-launch.exe --action status',
+        'Check-Data.cmd':'kern-launch.exe --action check',
     }.items():
         (bundle/name).write_text('@echo off\ncd /d "%~dp0"\n'+command+'\nif errorlevel 1 pause\n',encoding='ascii')
     (bundle/'README.txt').write_text('KERN — первый сквозной прототип, не промышленная версия.\n\nStart-Kern.cmd — запуск ядра, IM2480, интерпретатора, графиков, CSV и резерва.\nОкно графиков использует установленный Edge/Chrome в режиме приложения. Интернет не нужен.\nКарты по умолчанию ТЕСТОВЫЕ; изменяйте их на вкладке Калибровки.\nCOM задаётся в plugins/im2480/config.json. Старые профили не используются.\n\nЗакрытие окна не останавливает запись. Stop-Kern.cmd — полная остановка.\nОсновная история: data/prototype/measurements.redb + history-manifest.json + history/*.redb. Переносить весь профиль целиком.\nCSV: data/prototype/exports/parameters.csv (служебные строки #commit пропускать).\nРезерв: состав, папка и сжатие — в настройках «Восстановительный резерв». Новые профили: data/prototype/backup/hourly-v2/YYYY-MM-DD/*.kbk. Для активного файла сохраняйте также соседний .tail. Старый журнал v1 остаётся отдельно.\nПроверка Check-Data.cmd выполняется при остановленном ядре.\nПодробности: docs/PROTOTYPE.md. Сеть, реальные датчики, слабые ПК и power-loss ещё не приняты.\n',encoding='utf8')
-    files={p.relative_to(bundle).as_posix():dict(bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in bundle.rglob('*') if p.is_file() and 'data' not in p.relative_to(bundle).parts and p.name!='manifest.json'}
+    readme=(bundle/'README.txt').read_text(encoding='utf8').replace('COM задаётся в plugins/im2480/config.json. Старые профили не используются.','Новый профиль: %LOCALAPPDATA%/Kern/profiles/default; --profile задаёт другой. Прежний data/prototype с историей остаётся на месте.\nIM2480 в новом профиле выключен. Порт задаётся на вкладке Модули при остановленном приёме; сохраняется в profile/plugins/im2480/config.json.\nАвтозапуск задаётся через ⋮ → Автозапуск; остановка сейчас не меняет эту настройку. Старый пакетный config.json сохраняется как источник миграции.').replace('Start-Kern.cmd — запуск ядра, IM2480, интерпретатора, графиков, CSV и резерва.','Start-Kern.cmd — запуск ядра и плагинов по сохранённой политике профиля.').replace('Карты по умолчанию ТЕСТОВЫЕ; изменяйте их на вкладке Калибровки.','Открытие программы не создаёт карту калибровок. Выберите набор параметров и задайте калибровки перед приёмом.').replace('Основная история: data/prototype/','Основная история: profile/').replace('CSV: data/prototype/','CSV: profile/').replace('Новые профили: data/prototype/','Новые профили: profile/')
+    (bundle/'README.txt').write_text(readme,encoding='utf8')
+    files={p.relative_to(bundle).as_posix():dict(bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in bundle.rglob('*') if p.is_file() and 'data' not in p.relative_to(bundle).parts and p.name!='manifest.json' and p.relative_to(bundle).as_posix()!='plugins/im2480/config.json'}
     (bundle/'manifest.json').write_text(json.dumps(dict(version='0.1.0',files=files),indent=2)+'\n',encoding='utf8')
     print(json.dumps(dict(bundle=str(bundle),files=len(files))))
 

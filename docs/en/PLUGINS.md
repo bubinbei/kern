@@ -1,5 +1,7 @@
 # Plugins and the required shell
 
+U5 separates desired startup from current PID/stop/safe mode. Startup uses the U1 form adapter and single ⋮ entry, linked from every plugin settings section. IM2480 configuration moves into the profile with markers/conflict checks and can be saved while stopped without COM. [Contract and explanation](PROFILE_STARTUP.md).
+
 U4: the built-in `files` system module supplies Data and files plus contextual settings. It is a read-only inventory of owner descriptions, not a writer. Backup/CSV reuse the same artifact rows. Native bridge permissions, accounting/cache, CSV disk-ack telemetry and limits: [DATA_FILES](DATA_FILES.md).
 
 The sole general-settings entry is ⋮ in the upper-right header. Context comes from the unified built-in `ui-registry.js`: each module has an ID, titles, workspace, settings section, availability, form adapter and lifecycle hooks. Tabs, settings lists, navigation and management share this registry; there are no additional gears. charts supplies Charts, processor parameter setup, im2480 Modules, backup recovery backup, csv CSV recording, kern.shell the shell, and general plugin management/application settings. Modules without options explicitly say no configurable settings are available. Editing and calibration remain domain actions.

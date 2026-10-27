@@ -158,6 +158,19 @@ pub enum Request {
     Status,
     Snapshot,
     Plugins,
+    StartupPolicy,
+    SaveStartupPolicy {
+        expected_revision: u64,
+        plugins: std::collections::BTreeMap<String, bool>,
+    },
+    PluginConfiguration {
+        id: String,
+    },
+    SavePluginConfiguration {
+        id: String,
+        expected: serde_json::Value,
+        config: serde_json::Value,
+    },
     PluginControl {
         id: String,
         action: PluginAction,
@@ -234,6 +247,13 @@ pub enum Reply {
     Plugins {
         plugins: Vec<PluginView>,
         diagnostic: String,
+    },
+    StartupPolicy {
+        policy: StartupPolicy,
+    },
+    PluginConfiguration {
+        id: String,
+        configuration: serde_json::Value,
     },
     Accepted,
     Status {
@@ -423,6 +443,14 @@ pub struct PluginView {
     pub pid: Option<u32>,
     pub required: bool,
     pub detail: String,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StartupPolicy {
+    pub schema: u32,
+    pub revision: u64,
+    pub origin: String,
+    pub plugins: std::collections::BTreeMap<String, bool>,
 }
 impl Reply {
     pub fn error(code: &str, message: impl Into<String>) -> Self {

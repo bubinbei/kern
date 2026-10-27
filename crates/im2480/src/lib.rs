@@ -15,6 +15,7 @@ pub const FIELDS: usize = 6;
 pub const MAX_MODULES: usize = 16;
 
 pub mod control;
+pub mod profile_config;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

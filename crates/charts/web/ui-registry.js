@@ -67,7 +67,7 @@ function renderUINavigation(){
  const root=$('#moduleTabs');if(!root)return;const keep=new Set();let at=0;
  $('#chartTools').classList.toggle('hidden',tab!=='charts'||!uiCanUse('charts'));
  for(const item of uiModules.values()){
-  if(!uiVisible(item)||(!uiRegistry.ready&&!item.local))continue;
+  if(item.settingsOnly||!uiVisible(item)||(!uiRegistry.ready&&!item.local))continue;
   let button=[...root.children].find(b=>b.dataset.module===item.id);
   if(!button){button=element('button','',item.title);button.dataset.tab=item.screen;button.dataset.module=item.id;button.onclick=()=>navigateUI(item.screen);}
   if(item.id==='im2480')button.id='imTab';button.classList.toggle('active',tab===item.screen);button.setAttribute('aria-selected',String(tab===item.screen));button.title=uiStateText(item);
@@ -178,6 +178,7 @@ function setupUIModuleRegistry(){
   {id:'kern.shell',title:'Оболочка',settingsTitle:'Системная оболочка',screen:'system-shell',description:'Обязательная системная оболочка. Закрытие интерфейса не останавливает сбор ядра.',settings:renderReadOnlyUISettings,mount:createOverviewScreen,activate:item=>renderModuleOverview(item,item.description),tick:item=>renderModuleOverview(item,item.description)},
   {id:'general',title:'Плагины',settingsTitle:'Приложение',screen:'plugins',local:true,settings:(_m,c)=>renderGeneralUISettings(c),activate:()=>refreshUIModules(true),tick:()=>renderPluginManager()}
  ];
+ definitions.push({id:'startup',title:'Автозапуск',settingsTitle:'Автозапуск',screen:'startup-policy',local:true,settingsOnly:true,form:settingsForms.startup,settings:(_m,c)=>renderStartupSettings(c),mount:createOverviewScreen,activate:item=>uiInvoke(item,'tick'),tick:renderStartupWorkspace});
  for(const definition of definitions)registerUIModule(definition);
  for(const item of uiModules.values()){uiMount(item);renderUIModuleState(item);}
  uiRegistry.active=uiModule('charts');renderUINavigation();uiActivate(uiRegistry.active);
