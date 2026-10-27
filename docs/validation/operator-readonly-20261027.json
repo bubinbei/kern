@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "observed_at": "2026-10-27T23:34:19.569615+04:00",
+  "source_revision": "f88fe5025b467459726eea169eb0408a0d40f5ae",
+  "scope": "Read-only local core status, plugin registry and saved configuration. No serial ports opened, no start/stop/save or profile changes. No packet captures or user measurements exported.",
+  "profiles": {
+    "u7": {
+      "profile": "dist/Kern-Prototype-0.1.0-U7/data/isolated",
+      "status": {
+        "boot": 4,
+        "raw_batches": 0,
+        "active_sources": 0,
+        "interpreter_connected": true,
+        "processor_position": 0,
+        "last_raw_event": 0,
+        "disk_error": null,
+        "pending_write": false
+      },
+      "plugins": [
+        {
+          "id": "kern.shell",
+          "state": "running",
+          "detail": "Required native tray; closing the window keeps the core running"
+        },
+        {
+          "id": "kern.ui-host",
+          "state": "running",
+          "detail": ""
+        },
+        {
+          "id": "backup",
+          "state": "running",
+          "detail": "Restarted owned consumer; recovering durable position"
+        },
+        {
+          "id": "charts",
+          "state": "running",
+          "detail": "Built-in renderer; no native process"
+        },
+        {
+          "id": "csv",
+          "state": "running",
+          "detail": "Restarted owned consumer; recovering durable position"
+        },
+        {
+          "id": "im2480",
+          "state": "stopped",
+          "detail": "Safe mode: 3 launches in 60s; inspect logs and restart deliberately"
+        },
+        {
+          "id": "processor",
+          "state": "running",
+          "detail": "Restarted owned consumer; recovering durable position"
+        }
+      ],
+      "im2480_configuration": {
+        "config": {
+          "baud": 9600,
+          "modules": [
+            {
+              "address": 27,
+              "slot": 0
+            }
+          ],
+          "poll_interval_ms": 1000,
+          "port": "",
+          "schema": 1,
+          "source_id": "im2480",
+          "timeout_ms": 200
+        },
+        "origin": "defaults",
+        "migration_complete": false
+      },
+      "startup_policy": {
+        "schema": 1,
+        "revision": 1,
+        "origin": "new",
+        "plugins": {
+          "backup": true,
+          "charts": true,
+          "csv": true,
+          "im2480": true,
+          "processor": true
+        }
+      }
+    },
+    "previous": {
+      "profile": "dist/Kern-Prototype-0.1.0/data/prototype",
+      "status": {
+        "boot": 8,
+        "raw_batches": 865880,
+        "active_sources": 1,
+        "interpreter_connected": false,
+        "processor_position": 1731799,
+        "last_raw_event": 1731802,
+        "disk_error": "Prototype database quota reached (4 GiB); intake stopped explicitly",
+        "pending_write": false
+      },
+      "plugins": [
+        {
+          "id": "kern.shell",
+          "state": "running",
+          "detail": "Required desktop component; closing the window keeps the core running"
+        },
+        {
+          "id": "backup",
+          "state": "running",
+          "detail": ""
+        },
+        {
+          "id": "charts",
+          "state": "running",
+          "detail": ""
+        },
+        {
+          "id": "csv",
+          "state": "running",
+          "detail": ""
+        },
+        {
+          "id": "im2480",
+          "state": "stopped",
+          "detail": "Exited: exit code: 1"
+        },
+        {
+          "id": "processor",
+          "state": "stopped",
+          "detail": "Safe mode: 3 launches in 60s; inspect logs and restart deliberately"
+        }
+      ]
+    }
+  },
+  "limits": [
+    "No proof of COM1 availability, cable state, emulator settings or device responses.",
+    "Why the UI selection did not become saved configuration was not reproduced.",
+    "Process running status is not evidence of successful acquisition or rendering.",
+    "No runtime fix applied in this planning task."
+  ]
+}

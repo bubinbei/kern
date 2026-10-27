@@ -1,5 +1,7 @@
 # Stages and acceptance
 
+Next operator-facing slice: [O1–O5: understandable connection, unified settings and wizard](OPERATOR_WORKFLOW_PLAN.md), based on owner feedback after U7. Start with O1: evidence-based reasons for missing data and preventing unprepared IM2480 startup. This plan is not implemented; keep it separate from working-profile migration, archive changes and hardware acceptance. The following sections retain earlier completed stages and remaining obligations.
+
 U4 completed on 2026-10-27: [file inventory/bridge](DATA_FILES.md), [report](../validation/file-inventory-20261027.json). U5 is complete: [profile/migration/startup](PROFILE_STARTUP.md), [report](../validation/startup-profile-20261027.json). U6 is complete: [mandatory UI-host/optional charts](UI_HOST.md). U7 is complete for the prototype: [separate new bundle](DELIVERY.md), [combined acceptance](../validation/release-20261027.json). The old installation is retained; next are safe working-copy activation and resource validation. Earlier stage results below are historical.
 
 ## Stabilization priority following the 26 October 2026 audit

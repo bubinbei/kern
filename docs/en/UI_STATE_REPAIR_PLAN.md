@@ -2,6 +2,8 @@
 
 Status: **U0–U7 accepted on 2026-10-27 for the prototype**. Operational acceptance and working-profile migration remain separate. Prepared on 2026-10-26 against revision `b086bdf`. Basis: the [audit](AUDIT_2026-10-26.md) and the owner's report that settings are not retained and file locations are unclear.
 
+Following the owner's U7 review, the next plan is [O1–O5: simple interface and connection wizard](OPERATOR_WORKFLOW_PLAN.md). All settings belong in one window; ordinary actions must not disable charts; an internal plugin need not have a workspace tab. These are new requirements for subsequent implementation, not completed changes. They supersede optional-renderer and service-tab decisions while preserving U0–U7 storage/state validation results.
+
 This document deliberately specifies the order, boundaries, and validation for each step. The next implementer must complete one stage at a time, preserve the existing interface, and not declare success based on a successful build alone.
 
 ## Completed U7

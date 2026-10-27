@@ -69,6 +69,11 @@
     "translation": "docs/en/NETWORK_PLAN.md",
     "translation_sha256": "a205ddccfa63b5370f89be4eb411c2ee9e9db3d94db51a0b6b721ad9a8e9a5df"
   },
+  "docs/OPERATOR_WORKFLOW_PLAN.md": {
+    "source_sha256": "e0387339f10e88f987fe986e605885fb2f91f2e8dcf1671eefb187b02c5b44ff",
+    "translation": "docs/en/OPERATOR_WORKFLOW_PLAN.md",
+    "translation_sha256": "32e557b463a939202c7d2b02f92fd08893398a1068d3f6007ef4a1dc5cf935ee"
+  },
   "docs/PARAMETERS.md": {
     "source_sha256": "9a4966d072933d3487406a27bbcd7fd91c7c483a355508f9945c3026f21ed7f8",
     "translation": "docs/en/PARAMETERS.md",
@@ -95,9 +100,9 @@
     "translation_sha256": "e37a1f6d8b2a3703cd161b1f0cad20fb7c83b01e36140e4bb02452c9d5beced0"
   },
   "docs/ROADMAP.md": {
-    "source_sha256": "f853b4900fec7f31f2ea97b7d8ce6d1aeabee0b8224476f9772c4de58ca94497",
+    "source_sha256": "5a8cff437c83311bae62cc50f7ee1eaf9ac2eb2bda4e3fe0714013f2f9f3c414",
     "translation": "docs/en/ROADMAP.md",
-    "translation_sha256": "06cb8b23ecae42edb05f640505145a894e84ecdd1edaf1ad692b6fd1a03ca28b"
+    "translation_sha256": "f9c8f4cca185ca282286a9ab96125e1faeba82b03eb00b8875cd1ef0929068d1"
   },
   "docs/STORAGE_CHARTS_PLAN.md": {
     "source_sha256": "648533525636c4b49a774c8236a9eb2a25511e59aab2e0cef368cbcc98df958c",
@@ -120,8 +125,8 @@
     "translation_sha256": "b882792ea51d036ecb59214ca873f62e030399dd0870fac4ec334d9328dd3a79"
   },
   "docs/UI_STATE_REPAIR_PLAN.md": {
-    "source_sha256": "b2fcf4b70740ed3e47968fa404ff234e005e464474b062d1db93f649a22b2d8f",
+    "source_sha256": "d555430f739e5247504ea354e0d6eb13b6cf64384dedc10e7adc4db8812c454b",
     "translation": "docs/en/UI_STATE_REPAIR_PLAN.md",
-    "translation_sha256": "2b21875688f8738c98f10726857c997b0a43642ceb04d788c47f0cff37fb22ae"
+    "translation_sha256": "6e71b97a96a49027b879e0515772f40bb5482d217a686eaa1e36422cc7b23440"
   }
 }
