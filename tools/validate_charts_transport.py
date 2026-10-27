@@ -58,7 +58,7 @@ def main():
                 assert int(headers[b'Content-Length']) == len(payload)
                 return head.split(b'\r\n')[0], headers, payload
 
-            expected_html = (ROOT / 'crates/charts/web/index.html').read_bytes()
+            expected_html = (ROOT / 'crates/ui-host/web/index.html').read_bytes()
             status, _, payload = request(fragments=True)
             assert status == b'HTTP/1.1 200 OK' and payload == expected_html
             with ThreadPoolExecutor(max_workers=4) as pool:
@@ -85,7 +85,7 @@ def main():
             assert child.wait(timeout=7) == 0
             report = dict(passed=True, date=datetime.now(timezone.utc).isoformat(),
                           binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
-                          source_sha256=hashlib.sha256((ROOT / 'crates/charts/src/main.rs').read_bytes().replace(b'\r\n', b'\n')).hexdigest(),
+                          source_sha256=hashlib.sha256((ROOT / 'crates/ui-host/src/lib.rs').read_bytes().replace(b'\r\n', b'\n')).hexdigest(),
                           tests=['delayed fragmented headers', '32 fragmented requests / four workers',
                                  'fragmented malformed body; UTF-8 error', 'unauthenticated API rejected',
                                  'incomplete request timeout; host remains usable', 'cooperative shutdown'])

@@ -5,7 +5,7 @@ const {chromium}=require('../target/browser-tools/node_modules/playwright'),fs=r
  const browser=await chromium.launch({headless:true,executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'});
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}});page.on('pageerror',e=>errors.push(e.message));await page.goto(ui.url);await page.waitForFunction(()=>uiRegistry.ready&&workspaceState.ready);
-  for(const file of ['app-settings.js','im2480.js','ui-registry.js']){const got=(await (await page.request.get(ui.url.split('/#')[0]+'/'+file)).body()).toString().replace(/\r\n/g,'\n');assert.equal(got,fs.readFileSync(path.join('crates/charts/web',file),'utf8').replace(/\r\n/g,'\n'));assets[file]=crypto.createHash('sha256').update(got).digest('hex');}
+  for(const file of ['app-settings.js','im2480.js','ui-registry.js']){const got=(await (await page.request.get(ui.url.split('/#')[0]+'/'+file)).body()).toString().replace(/\r\n/g,'\n');assert.equal(got,fs.readFileSync(path.join('crates/ui-host/web',file),'utf8').replace(/\r\n/g,'\n'));assets[file]=crypto.createHash('sha256').update(got).digest('hex');}
   const api=(p,b)=>page.evaluate(([p,b])=>api(p,b),[p,b]);
   const nav=async id=>{await page.locator(`#moduleTabs [data-module="${id}"]`).click();await page.waitForFunction(id=>uiRegistry.active.id===id,id);};
   const startup=async()=>{await page.locator('#appSettingsButton').click();await page.waitForSelector('#appSettings[open]');await page.locator('[data-settings-section="startup"]').click();};

@@ -10,9 +10,9 @@
     "translation_sha256": "cb590d0a072c8752937ca621e4b77ff2f7193a4d994ff34b60b01cbbf9981d61"
   },
   "docs/AUDIT_2026-10-26.md": {
-    "source_sha256": "76fb5ef9d478c0d068e30d22f3363e82d8a6350a788b8eefef0f6f6a652e3274",
+    "source_sha256": "02127ed97f142e6157e592c733cb4e10c762853f492bb09ee317600f88899a6e",
     "translation": "docs/en/AUDIT_2026-10-26.md",
-    "translation_sha256": "bc3072cdc2df25b8eb1796accfe20a2e6f327e5ddc0af60d9cae85b1f4e88b9f"
+    "translation_sha256": "a5afaa612656d6a98fdbf658d14a439e16416b0317164bdf5c0c4740806a4c48"
   },
   "docs/BACKUP.md": {
     "source_sha256": "ac502eaeaa4931ea33211c06ee9b72f324a2c9aadb28f7b3ab12d2e4d6f788f8",
@@ -35,9 +35,9 @@
     "translation_sha256": "85556765239b1bf91e72102772fee163a9294355d74815b335648df984f2f758"
   },
   "docs/CORE_VALIDATION.md": {
-    "source_sha256": "c699f58fd821901b3745698ddcb0ea65665c541b051df67dd998fb6258693578",
+    "source_sha256": "6ce87008122fa6dfcd2abacc56e5200b065b86960130b8c2253361ee9f64a007",
     "translation": "docs/en/CORE_VALIDATION.md",
-    "translation_sha256": "dacd04ccd72abce2cb0697e68cb490723add0f0a66a58e533e282977371b58c0"
+    "translation_sha256": "00749894a237fe8f8a1dd7a3efefbde026ccf387092e40c873fbf193566709c0"
   },
   "docs/DATA_FILES.md": {
     "source_sha256": "d8f9b3a92519d72159158759370e09f80e1a6567580733fd4e1ef4bb55ac4db0",
@@ -75,24 +75,24 @@
     "translation_sha256": "2ee883303f2e01395604c3d6ac3ca0419e7f1dc2cefedd382df6a9ce4f0a8f4c"
   },
   "docs/PLUGINS.md": {
-    "source_sha256": "875df0c21e55b2c439e80a3e7a78734c9b3fc99f1398641ac4134ac50722d96f",
+    "source_sha256": "a52aa88b8dfc92eaab354a5c42b495592e478bf14283c2c94a9ad2163e75395f",
     "translation": "docs/en/PLUGINS.md",
-    "translation_sha256": "9df16df9a88e773c9f876a05c5058037687c49dce3d94a6fdcd1ba4ccc77c6a7"
+    "translation_sha256": "d97c3249c0de87d652984c52223c5e6a02942d41ae9d0fafcdbe2cf3d59ae507"
   },
   "docs/PROFILE_STARTUP.md": {
-    "source_sha256": "cedf1210699a35f5612b60fff2fa23b0a9889003b003d0109b4a0fead48daf18",
+    "source_sha256": "71f3e0440fa54bbe2440c488dc3fd0d7474b15d434cafbd8c7dd35052c5ac2e5",
     "translation": "docs/en/PROFILE_STARTUP.md",
-    "translation_sha256": "e9f1e3f3398a0d758f36ae242cd36bea37d1f01326fed6193e667ed5d4007d33"
+    "translation_sha256": "8e03b0362691255a70e557cd7f3ad274e98441d5c2ca93aa5443234756318526"
   },
   "docs/PROTOTYPE.md": {
-    "source_sha256": "4041239126264652f7381e0a69751b862cd70acb85f5b87e8820bab9b568c7fa",
+    "source_sha256": "d0d06068684e030e536be8bf200f34f2ad5502d31d6771baddfa492683c6b76c",
     "translation": "docs/en/PROTOTYPE.md",
-    "translation_sha256": "feb15a6a1bd8699ee1564dc97b73aa665caa8936bb5b1f533b228e9e151cbf31"
+    "translation_sha256": "258a2d5d2d2ddc25863407af6db88e2b57d7ca58979c55c968cc77cc04000074"
   },
   "docs/ROADMAP.md": {
-    "source_sha256": "d7332ed5555c2ec96e6748780a5f8f415d2e1a8cf7eaa5217757544d9fc3987c",
+    "source_sha256": "cff8465e1a1ae1c444cb5e7e50e2a81d654442eccca4a9936fa1976a9ae4008d",
     "translation": "docs/en/ROADMAP.md",
-    "translation_sha256": "17c19c0c77b470349f5ce2d36cf2afe0d5984f0d6a7e604e6d167ecc78cdd82f"
+    "translation_sha256": "0fb461623524caa7b31da5c544d02bbdbdf8bd209700f7b7ff1ec7041689eea5"
   },
   "docs/STORAGE_CHARTS_PLAN.md": {
     "source_sha256": "648533525636c4b49a774c8236a9eb2a25511e59aab2e0cef368cbcc98df958c",
@@ -109,9 +109,14 @@
     "translation": "docs/en/TRAY.md",
     "translation_sha256": "02636440ced05354b8f7950fbbb630a642e257256e1794d542d4b5f7a53d75af"
   },
+  "docs/UI_HOST.md": {
+    "source_sha256": "579ea8fa7cd9a946eec0eae8f456ca893b7e4b5232b4ae62103f1271d964ea15",
+    "translation": "docs/en/UI_HOST.md",
+    "translation_sha256": "b882792ea51d036ecb59214ca873f62e030399dd0870fac4ec334d9328dd3a79"
+  },
   "docs/UI_STATE_REPAIR_PLAN.md": {
-    "source_sha256": "73b54b5afcb5faf43554091ed5bbb1a2b8c7b0d388ff46b4ac20f9be6ac8a640",
+    "source_sha256": "62d7914b7b64ceb739e7a8e2f373c78791bb91b4df830839096ebc76529280fd",
     "translation": "docs/en/UI_STATE_REPAIR_PLAN.md",
-    "translation_sha256": "76ebe181c0190b8bfb9a2f7198b38d331cd66dbecf21b127c926fd48f711449c"
+    "translation_sha256": "5506afa2561569dbcad6216b439ea823d8fb41688a009da1baf74a0a60dc4a4b"
   }
 }

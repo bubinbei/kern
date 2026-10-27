@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "passed": true,
+  "stage": "U6",
+  "date": "2026-10-27T15:01:30+00:00",
+  "checks": [
+    "Packaged required host serves all screens; charts schema2 has no executable/PID; disable/removal/fault leave source, core, processor and writers running",
+    "Legacy schema1 charts validates as builtin renderer; no duplicate host starts; modified manifests require rescan before enable",
+    "Owned host crash and actual process suspension restart only the required host; raw keeps committing while its progress lease expires",
+    "Crash-loop budget latches safe mode; explicit retry recovers with charts still off and workspace/flags/settings intact; CSV and backup files grow",
+    "Headless serve commits raw with no UI; missing required-host executable fails within a bounded budget while native shell/core/raw remain available"
+  ],
+  "browser": {
+    "passed": true,
+    "checks": [
+      "Disabled renderer frees canvases and stops plot requests; common navigation, source/parameter/recording settings and required startup entries remain available",
+      "Enable restores saved workspace/flags; repeated toggles keep bounded timers; renderer exception is isolated and recoverable",
+      "Package removal releases renderer while preserving an open draft; restoring requires explicit enable and never overwrites saved preferences"
+    ],
+    "page_errors": [],
+    "runtime_assets": {
+      "app.js": "3b624d1ce3a12b0664e94745dbef71f570fc55ab69da54e0eb8fbefb25cab524",
+      "ui-registry.js": "0c12502aaa1226e9a30b151bec7fd2aef6376593a0c817b823382a84ffceb7b2",
+      "app-settings.js": "b87fafe5c5be38d264c20e4c39bc8404be4ad8e4b79245f23878c190062da228",
+      "chart-renderer.js": "aecf1ef10081b650fc39674bad22dac3ec53903c366b378d2c56985a7767ba23",
+      "chart-settings.js": "48a305f1a2dc51af7a373beb562eace345b4fce47058d26d73555336579acbdd",
+      "chart.css": "8b5917c044a8ea0a57ad194127bb7c295b69544afeda7ccd33ef8d2224a92f1f"
+    },
+    "plot_requests": 10
+  },
+  "recovery_browser": {
+    "passed": true,
+    "checks": [
+      "Fresh browser after host recovery keeps charts disabled, saved settings/flags intact and other screens accessible"
+    ],
+    "page_errors": [],
+    "runtime_assets": {},
+    "plot_requests": 0
+  },
+  "continuous_raw_batches": 262,
+  "hardware_ports_used": false,
+  "source_sha256": "e6bd1b69179726bf69dc2e5c8f783f972b2ae1f145388f23245af4e984f69556",
+  "source_scope": [
+    "Cargo.lock",
+    "crates/charts/Cargo.toml",
+    "crates/charts/src/main.rs",
+    "crates/charts/web/app-workspace.js",
+    "crates/charts/web/chart-renderer.js",
+    "crates/charts/web/chart-settings.js",
+    "crates/charts/web/chart.css",
+    "crates/core/Cargo.toml",
+    "crates/core/src/desktop/required_ui.rs",
+    "crates/core/src/desktop.rs",
+    "crates/core/src/main.rs",
+    "crates/core/src/server.rs",
+    "crates/launch/Cargo.toml",
+    "crates/launch/src/main.rs",
+    "crates/plugins/Cargo.toml",
+    "crates/plugins/src/lib.rs",
+    "crates/plugins/src/startup.rs",
+    "crates/protocol/Cargo.toml",
+    "crates/protocol/src/lib.rs",
+    "crates/shell/Cargo.toml",
+    "crates/shell/src/health.rs",
+    "crates/shell/src/main.rs",
+    "crates/shell/src/native.rs",
+    "crates/shell/src/storage_helper.rs",
+    "crates/ui-host/Cargo.toml",
+    "crates/ui-host/src/backup_settings.rs",
+    "crates/ui-host/src/chart_annotations.rs",
+    "crates/ui-host/src/im2480_web.rs",
+    "crates/ui-host/src/lib.rs",
+    "crates/ui-host/src/main.rs",
+    "crates/ui-host/src/native_files.rs",
+    "crates/ui-host/src/parameter_library.rs",
+    "crates/ui-host/src/presentation_settings.rs",
+    "crates/ui-host/src/profile_files.rs",
+    "crates/ui-host/src/storage_inventory.rs",
+    "crates/ui-host/web/app-files.js",
+    "crates/ui-host/web/app-health.js",
+    "crates/ui-host/web/app-settings.js",
+    "crates/ui-host/web/app.css",
+    "crates/ui-host/web/app.js",
+    "crates/ui-host/web/im2480.js",
+    "crates/ui-host/web/index.html",
+    "crates/ui-host/web/parameter-catalog.js",
+    "crates/ui-host/web/parameter-library.js",
+    "crates/ui-host/web/parameter-settings.js",
+    "crates/ui-host/web/ui-registry.js",
+    "plugins/charts/plugin.json",
+    "tools/package_prototype.py",
+    "tools/validate_ui_host.py",
+    "tools/validate_ui_host_browser.cjs"
+  ],
+  "binaries": {
+    "kern-core": "a359701cd122e22829c8bedf363fbca36b833afa050060d75da66b63f8601759",
+    "kern-shell": "35793498dfa696631d0014eab6deecea5a6fee96a90c7bb26e19ea9320163cfc",
+    "kern-ui-host": "e0ada6eb3c590dbb78440820592d745bcbcc1c9ff378f600b67c9488258f6468",
+    "kern-launch": "58393d16fdc4cf9a46169f10c6b9fd2b63d8638f4e6e0885f825c2a8fc3241b8",
+    "kern-charts": "0288e4e08cbee104c982d30a835ead1565cfa1a0ff76a18ef167d63da6bc33e3",
+    "kern-processor": "a4caecd00cd9d62bb9798b32a7b4ff35a127d9abf26953651e437647a07956e7",
+    "kern-recorder": "7080f24c9c3b88b92dcfa821a4ccbba1b9f18c085224b6bfda309879a214bbf4"
+  },
+  "not_checked": [
+    "Working profile/dist deployment",
+    "Actual COM/hardware",
+    "Power-loss durability",
+    "Weak hardware/endurance/macOS",
+    "Arbitrary external JS sandbox; builtin declarations stay loaded once"
+  ]
+}

@@ -294,6 +294,7 @@ mod tests {
         m.observe(Some(s), 100);
         assert_eq!(m.state(&[], &disk(), 100).0, Tone::Gray);
         let source = PluginView {
+            kind: kern_protocol::PluginKind::Native,
             id: "im2480".into(),
             name: String::new(),
             version: String::new(),
@@ -356,6 +357,7 @@ mod tests {
     #[test]
     fn processing_lag_uses_previous_boundary_and_boot_does_not_fake_a_pulse() {
         let processor = PluginView {
+            kind: kern_protocol::PluginKind::Native,
             id: "processor".into(),
             name: String::new(),
             version: String::new(),

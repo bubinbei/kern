@@ -18,7 +18,8 @@ function registerUIModule(spec){
  uiModules.set(item.id,item);return item;
 }
 function uiVisible(item){return item.availability!=='absent';}
-function uiCanUse(id){const item=uiModule(id);return !!item&&uiVisible(item)&&!item.error&&!item.disposed;}
+function uiRendererEnabled(item){return !item?.renderer||item.local||(item.availability==='installed'&&item.plugin?.kind==='builtin_ui'&&item.plugin.state==='running');}
+function uiCanUse(id){const item=uiModule(id);return !!item&&uiVisible(item)&&!item.error&&!item.disposed&&uiRendererEnabled(item);}
 function uiStateText(item){
  if(item.availability==='absent')return 'Пакет отсутствует';
  if(item.error)return 'Ошибка экрана: '+item.error;
@@ -27,7 +28,7 @@ function uiStateText(item){
  return ({running:'Работает',stopped:'Остановлен',starting:'Запускается',closed:'Закрыт',failed:'Ошибка процесса',error:'Ошибка процесса'})[item.plugin.state]||item.plugin.state||'Неизвестно';
 }
 function uiReport(item,error){
- item.error=error.message||String(error);item.epoch++;uiDeactivate(item);renderUIModuleState(item);renderUINavigation();
+ item.error=error.message||String(error);item.epoch++;uiDeactivate(item);item.disable?.();renderUIModuleState(item);renderUINavigation();
 }
 function uiSync(id,action){const item=uiModule(id);if(!item?.mounted||!uiCanUse(id))return;try{return action();}catch(error){uiReport(item,error);}}
 async function uiInvoke(item,phase){
@@ -38,7 +39,7 @@ async function uiInvoke(item,phase){
  finally{item.busy=false;}
 }
 function uiMount(item){
- if(item.mounted||item.disposed||!uiVisible(item))return;
+ if(item.mounted||item.disposed||!uiVisible(item)||!uiRendererEnabled(item))return;
  item.scope.add(()=>{
   for(const id of [item.screen,...(item.dialogs||[])]){
    const root=document.getElementById(id);if(!root)continue;
@@ -82,6 +83,7 @@ function renderUIModuleState(item){
  status.hidden=item.local&&!item.error;
  status.dataset.state=item.error?'error':item.availability;
  status.replaceChildren(element('span',blocked?'error':'muted',uiStateText(item)+(item.plugin?.detail?' · '+item.plugin.detail:'')));
+ if(item.renderer){const control=uiProcessButton(item);if(control)status.append(control);}
  if(item.error&&!item.disposed){const retry=element('button','','Повторить экран');retry.onclick=()=>{item.error='';renderUIModuleState(item);if(tab===item.screen)uiActivate(item);};status.append(retry);}
  for(const node of screen.children)if(node!==status){node.inert=blocked;node.classList.toggle('uiBlocked',blocked);}
  screen.dataset.moduleState=blocked?'unavailable':item.plugin?.state||item.availability;
@@ -98,7 +100,7 @@ function navigateUI(screen){
  return activateUIScreen(screen);
 }
 function validateUIPlugins(reply){
- if(reply.result!=='plugins'||!Array.isArray(reply.plugins)||reply.plugins.length>33)throw Error('Неверный реестр плагинов');
+ if(reply.result!=='plugins'||!Array.isArray(reply.plugins)||reply.plugins.length>34)throw Error('Неверный реестр плагинов');
  const ids=new Set();
  for(const p of reply.plugins){if(!p||typeof p.id!=='string'||!/^[A-Za-z0-9_.-]{1,64}$/.test(p.id)||ids.has(p.id)||typeof p.state!=='string'||p.state.length>64||typeof(p.detail??'')!=='string'||(p.detail||'').length>4096||typeof(p.name??'')!=='string'||(p.name||'').length>128||typeof(p.version??'')!=='string'||(p.version||'').length>32||(p.required!==undefined&&typeof p.required!=='boolean'))throw Error('Неверная запись реестра плагинов');ids.add(p.id);}
  return reply.plugins;
@@ -115,12 +117,13 @@ async function refreshUIModules(force=false){
    }
    for(const item of uiModules.values()){
     item.plugin=plugins.find(p=>p.id===item.id)||null;item.availability=item.local?'local':item.plugin?'installed':'absent';
-    if(!uiVisible(item))uiDeactivate(item);else{uiMount(item);if(uiRegistry.active===item&&!item.active)uiActivate(item);}renderUIModuleState(item);
+    if(!uiVisible(item)||!uiRendererEnabled(item)){uiDeactivate(item);item.disable?.();}else{uiMount(item);if(uiRegistry.active===item&&!item.active)uiActivate(item);}renderUIModuleState(item);
    }
   }catch(error){uiRegistry.error=error.message;for(const item of uiModules.values())renderUIModuleState(item);}
   finally{
    uiRegistry.ready=true;uiRegistry.seen=performance.now();settingsPlugins=uiRegistry.plugins;settingsPluginNotice=uiRegistry.error;
    renderUINavigation();renderPluginManager();renderSettingsSections();
+   if(uiRegistry.active&&!uiVisible(uiRegistry.active)&&!$('#appSettings')?.open)activateUIScreen('plugins');
   }
  })();
  try{await uiRegistry.pending;}finally{uiRegistry.pending=null;}
@@ -133,7 +136,7 @@ async function controlUIModule(item){
 }
 function uiProcessButton(item){
  if(!item.controllable||!item.plugin||item.plugin.required)return null;
- const button=element('button','',item.plugin.state==='running'?'Остановить сейчас':'Запустить');button.dataset.controlModule=item.id;button.disabled=!!item.controlBusy||!!uiRegistry.error;button.onclick=()=>controlUIModule(item);return button;
+ const button=element('button','',item.renderer?(item.plugin.state==='running'?'Выключить графики':'Включить графики'):(item.plugin.state==='running'?'Остановить сейчас':'Запустить'));button.dataset.controlModule=item.id;button.disabled=!!item.controlBusy||!!uiRegistry.error;button.onclick=()=>controlUIModule(item);return button;
 }
 function renderPluginManager(){
  const root=$('#pluginRows');if(!root)return;root.replaceChildren();
@@ -164,10 +167,7 @@ function genericUIModule(plugin){return {id:plugin.id,generic:true,title:plugin.
 function createOverviewScreen(item){const screen=element('section','screen hidden');screen.id=item.screen;screen.append(element('div','moduleOverview'));$('main').append(screen);}
 function setupUIModuleRegistry(){
  const definitions=[
-  {id:'charts',title:'Графики',settingsTitle:'Графики',screen:'charts',local:true,form:settingsForms.charts,settings:(_m,c)=>renderChartSettings(c),
-   mount:item=>{setupChartPersistence();item.scope.observe(new ResizeObserver(()=>sizeDirty=true),$('#tracks'));},
-   activate:item=>{sizeDirty=true;item.activeScope.interval(()=>{if(sizeDirty&&!busy&&!document.hidden)refresh();},200);refresh();},
-   deactivate:()=>{cancelAnimationFrame(scrollAnimation);scrollAnimation=0;offset=offsetTarget;if(offset===0)historyAnchor=0;clearTimeout(historyFetchTimer);historyFetchTimer=0;for(const p of plots)clearCursor(p);},tick:()=>draw(),dispose:()=>{for(const p of plots)p.u.destroy();plots=[];$('#tracks').replaceChildren();}},
+  chartModuleDescriptor(),
   {id:'processor',title:'Настройка параметров',settingsTitle:'Интерпретатор',screen:'calibration',dialogs:['editor','calibrationDialog','libraryDialog','savePresetDialog'],controllable:true,description:'Параметры, наборы, источники, расчёты и карты калибровок.',settings:(m,c)=>{c.append(element('p','',m.description),settingsLink('Настройка параметров…',m.screen));},
    mount:item=>{setupParameterSettings(item.scope);setupParameterLibrary();setupParameterCatalog();},activate:()=>updateParameterLive(),tick:()=>updateParameterLive(),deactivate:()=>{endCalibrationPan();cancelAnimationFrame(calibrationFrame);calibrationFrame=0;}},
   {id:'im2480',title:'Модули',settingsTitle:'Модули IM2480',screen:'modules',dialogs:['imConfigDialog','imDetails'],controllable:true,settings:(m,c)=>{c.append(element('p','','Подключение модулей, COM-порт, скорость опроса и диагностика.'),settingsLink('Модули и настройки линии…',m.screen,async()=>{await refreshIM2480();if(!$('#imSettings').disabled)$('#imSettings').click();}));},mount:item=>setupIM2480(item.scope),activate:item=>uiInvoke(item,'tick'),tick:()=>refreshIM2480(),deactivate:()=>{cancelAnimationFrame(imWireFrame);imWireFrame=0;imDrag=null;}},
@@ -176,12 +176,13 @@ function setupUIModuleRegistry(){
   {id:'csv',title:'Запись CSV',settingsTitle:'Запись CSV',screen:'recording-csv',controllable:true,description:'Запись всех подтверждённых результатов интерпретатора. Выбор периода пока не поддерживается. Подтверждённая позиция публикуется после sync_all.',settings:renderReadOnlyUISettings,mount:createOverviewScreen,activate:item=>uiInvoke(item,'tick'),tick:item=>refreshFileWorkspace(item)},
   {id:'files',title:'Данные и файлы',settingsTitle:'Данные и файлы',screen:'data-files',local:true,settings:(m,c)=>{c.append(element('p','','Обзор файлов не изменяет параметры писателей.'),settingsLink('Открыть обзор…',m.screen));},mount:createOverviewScreen,activate:item=>uiInvoke(item,'tick'),tick:item=>refreshFileWorkspace(item)},
   {id:'kern.shell',title:'Оболочка',settingsTitle:'Системная оболочка',screen:'system-shell',description:'Обязательная системная оболочка. Закрытие интерфейса не останавливает сбор ядра.',settings:renderReadOnlyUISettings,mount:createOverviewScreen,activate:item=>renderModuleOverview(item,item.description),tick:item=>renderModuleOverview(item,item.description)},
+  {id:'kern.ui-host',title:'Интерфейс',settingsTitle:'Интерфейс KERN',screen:'system-ui-host',description:'Обязательный UI-host. Графики выключаются независимо; общие экраны остаются доступны.',settings:renderReadOnlyUISettings,mount:createOverviewScreen,activate:item=>renderModuleOverview(item,item.description),tick:item=>renderModuleOverview(item,item.description)},
   {id:'general',title:'Плагины',settingsTitle:'Приложение',screen:'plugins',local:true,settings:(_m,c)=>renderGeneralUISettings(c),activate:()=>refreshUIModules(true),tick:()=>renderPluginManager()}
  ];
  definitions.push({id:'startup',title:'Автозапуск',settingsTitle:'Автозапуск',screen:'startup-policy',local:true,settingsOnly:true,form:settingsForms.startup,settings:(_m,c)=>renderStartupSettings(c),mount:createOverviewScreen,activate:item=>uiInvoke(item,'tick'),tick:renderStartupWorkspace});
  for(const definition of definitions)registerUIModule(definition);
  for(const item of uiModules.values()){uiMount(item);renderUIModuleState(item);}
- uiRegistry.active=uiModule('charts');renderUINavigation();uiActivate(uiRegistry.active);
+ uiRegistry.active=uiModule(uiHostMode==='standalone_charts'?'charts':'general');tab=uiRegistry.active.screen;$$('main>.screen').forEach(s=>s.classList.toggle('hidden',s.id!==tab));renderUINavigation();uiActivate(uiRegistry.active);
  $('#refreshPlugins').onclick=()=>refreshUIModules(true);
  document.addEventListener('visibilitychange',()=>{const current=uiRegistry.active;uiDeactivate(current);if(!document.hidden){uiActivate(current);refreshUIModules();}});
 }

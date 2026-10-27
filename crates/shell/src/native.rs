@@ -722,6 +722,7 @@ unsafe fn timer(app: &mut App) {
                             "running" => "работает",
                             "stopped" => "остановлен",
                             "closed" => "окно закрыто",
+                            "failed" => "ошибка; доступен повтор запуска",
                             _ => "запуск",
                         },
                         if p.required {
@@ -762,10 +763,10 @@ unsafe fn command(app: &mut App, hwnd: HWND, id: u16) {
             START | STOP => {
                 let index = SendMessageW(app.list, LB_GETCURSEL, 0, 0);
                 if let Some(plugin) = app.plugins.get(index as usize) {
-                    if plugin.required {
+                    if plugin.required && id == STOP {
                         text(
                             app.note,
-                            "Системная оболочка обязательна. Окно можно закрыть, ядро продолжит работу.",
+                            "Системный компонент обязателен. Ядро продолжает регистрацию независимо от окна.",
                         );
                         return;
                     }

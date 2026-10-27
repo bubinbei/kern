@@ -1,4 +1,5 @@
 //! Process supervisor, deliberately outside the state actor and disk writer.
+mod required_ui;
 use kern_plugins::{Package, discover, load};
 use kern_protocol::*;
 use std::{
@@ -30,6 +31,7 @@ struct Entry {
     wanted: bool,
     retry_at: Instant,
     attempts: VecDeque<Instant>,
+    ui_enabled: bool,
 }
 
 fn spawn(
@@ -40,8 +42,8 @@ fn spawn(
 ) -> io::Result<Child> {
     let log_dir = profile.join("logs");
     fs::create_dir_all(&log_dir)?;
-    let label: String = directory
-        .file_name()
+    let label: String = program
+        .file_stem()
         .unwrap_or_default()
         .to_string_lossy()
         .chars()
@@ -149,10 +151,13 @@ impl Desktop {
             let mut scan_catalog = true;
             let mut check_processor = Instant::now();
             let mut initial_catalog = true;
+            let mut ui_host =
+                required_ui::RequiredUi::new(shell.with_file_name("kern-ui-host.exe"));
             let mut progress_at = Instant::now();
             let mut last_position = 0;
             while !stop_thread.load(Ordering::Acquire) {
                 let now = Instant::now();
+                ui_host.tick(&profile);
                 if scan_catalog {
                     match discover(&root) {
                         Ok((packages, errors)) => {
@@ -167,6 +172,7 @@ impl Desktop {
                                     && policy.as_ref().is_ok_and(|p| {
                                         p.plugins.get(&package.manifest.id) == Some(&true)
                                     });
+                                let ui_enabled = wanted && package.is_ui();
                                 entries
                                     .entry(package.manifest.id.clone())
                                     .and_modify(|entry| {
@@ -181,6 +187,7 @@ impl Desktop {
                                         wanted,
                                         retry_at: now,
                                         attempts: VecDeque::new(),
+                                        ui_enabled,
                                     });
                             }
                             diagnostic = errors
@@ -195,6 +202,9 @@ impl Desktop {
                     scan_catalog = false;
                 }
                 for entry in entries.values_mut() {
+                    if entry.package.is_ui() {
+                        continue;
+                    }
                     if let Some(running) = &mut entry.process {
                         match running.child.try_wait() {
                             Ok(Some(code)) => {
@@ -242,7 +252,9 @@ impl Desktop {
                                     return Err(io::Error::other("Package changed; rescan first"));
                                 }
                                 spawn(
-                                    &p.executable,
+                                    p.executable.as_deref().ok_or_else(|| {
+                                        io::Error::other("Native executable missing")
+                                    })?,
                                     &plugin_args(&profile, &p)?,
                                     &profile,
                                     &p.directory,
@@ -351,6 +363,7 @@ impl Desktop {
                     continue;
                 };
                 let response = match request {
+                    Request::UiHostPulse { session, tick } => ui_host.pulse(&session, tick),
                     Request::ShellPulse { session: supplied }
                         if supplied == session && shell_child.is_some() && !hidden =>
                     {
@@ -366,23 +379,46 @@ impl Desktop {
                         Reply::Accepted
                     }
                     Request::Plugins => {
-                        let mut plugins = vec![PluginView { id:"kern.shell".into(), name:"Системная оболочка KERN".into(), version:env!("CARGO_PKG_VERSION").into(),
-                            state:if hidden {"closed"} else if health.load(Ordering::Acquire) {"running"} else {"starting"}.into(),
-                            pid:shell_child.as_ref().map(Child::id), required:true, detail:"Required desktop component; closing the window keeps the core running".into() }];
+                        let mut plugins = vec![PluginView {
+                            id: "kern.shell".into(),
+                            name: "Системная оболочка KERN".into(),
+                            version: env!("CARGO_PKG_VERSION").into(),
+                            state: if hidden {
+                                "closed"
+                            } else if health.load(Ordering::Acquire) {
+                                "running"
+                            } else {
+                                "starting"
+                            }
+                            .into(),
+                            pid: shell_child.as_ref().map(Child::id),
+                            required: true,
+                            detail:
+                                "Required native tray; closing the window keeps the core running"
+                                    .into(),
+                            kind: PluginKind::System,
+                        }];
+                        plugins.push(ui_host.view());
                         plugins.extend(entries.values().map(|e| {
                             PluginView {
                                 id: e.package.manifest.id.clone(),
                                 name: e.package.manifest.name.clone(),
                                 version: e.package.manifest.version.clone(),
-                                state: if e.process.is_some() {
-                                    "running"
-                                } else {
-                                    "stopped"
-                                }
-                                .into(),
+                                state:
+                                    if e.process.is_some() || (e.package.is_ui() && e.ui_enabled) {
+                                        "running"
+                                    } else {
+                                        "stopped"
+                                    }
+                                    .into(),
                                 pid: e.process.as_ref().map(|p| p.child.id()),
                                 required: false,
                                 detail: e.detail.clone(),
+                                kind: if e.package.is_ui() {
+                                    PluginKind::BuiltinUi
+                                } else {
+                                    PluginKind::Native
+                                },
                             }
                         }));
                         Reply::Plugins {
@@ -455,7 +491,17 @@ impl Desktop {
                         Reply::Accepted
                     }
                     Request::PluginControl { id, action } => {
-                        if id == "kern.shell" && matches!(action, PluginAction::Start) {
+                        if id == "kern.ui-host" {
+                            if matches!(action, PluginAction::Start) {
+                                ui_host.retry();
+                                Reply::Accepted
+                            } else {
+                                Reply::error(
+                                    "required",
+                                    "The UI host is a required system component",
+                                )
+                            }
+                        } else if id == "kern.shell" && matches!(action, PluginAction::Start) {
                             hidden = false;
                             attempts.clear();
                             retry_at = Instant::now();
@@ -466,6 +512,33 @@ impl Desktop {
                                 "The system shell cannot be disabled as an optional plugin",
                             )
                         } else if let Some(entry) = entries.get_mut(&id) {
+                            if entry.package.is_ui() {
+                                if matches!(action, PluginAction::Start) {
+                                    let valid = load(&entry.package.directory).and_then(|p| {
+                                        if serde_json::to_vec(&p.manifest)?
+                                            != serde_json::to_vec(&entry.package.manifest)?
+                                        {
+                                            return Err(io::Error::other(
+                                                "Package changed; rescan first",
+                                            ));
+                                        }
+                                        Ok(())
+                                    });
+                                    if let Err(e) = valid {
+                                        let _ =
+                                            reply.try_send(Reply::error("package", e.to_string()));
+                                        continue;
+                                    }
+                                }
+                                match action {
+                                    PluginAction::Start => entry.ui_enabled = true,
+                                    PluginAction::Stop => entry.ui_enabled = false,
+                                    _ => {}
+                                }
+                                entry.detail = "Built-in renderer; no native process".into();
+                                let _ = reply.try_send(Reply::Accepted);
+                                continue;
+                            }
                             match action {
                                 PluginAction::Start if entry.process.is_none() => {
                                     entry.wanted = true;
@@ -481,7 +554,9 @@ impl Desktop {
                                             ));
                                         }
                                         spawn(
-                                            &p.executable,
+                                            p.executable.as_deref().ok_or_else(|| {
+                                                io::Error::other("Native executable missing")
+                                            })?,
                                             &plugin_args(&profile, &p)?,
                                             &profile,
                                             &p.directory,
@@ -525,6 +600,7 @@ impl Desktop {
                 let _ = reply.try_send(response);
             }
             health.store(false, Ordering::Release);
+            ui_host.shutdown();
             if let Some(mut child) = shell_child {
                 kill_owned(&mut child);
             }

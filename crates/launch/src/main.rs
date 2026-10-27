@@ -54,11 +54,11 @@ fn run() -> io::Result<()> {
     }
     fs::create_dir_all(&profile)?;
     let profile = profile.canonicalize()?;
-    let started_core = !matches!(
+    let start_core = !matches!(
         load_endpoint(&profile).and_then(|e| call(&e, Request::Status)),
         Ok(Reply::Status { .. })
     );
-    if started_core {
+    if start_core {
         let log = OpenOptions::new()
             .create(true)
             .append(true)
@@ -93,15 +93,10 @@ fn run() -> io::Result<()> {
         thread::sleep(Duration::from_millis(100));
     };
     // Reopening the UI never replays a hard-coded start list or edits calibration.
-    let Reply::StartupPolicy { policy } = rpc(&endpoint, Request::StartupPolicy)? else {
-        return Err(io::Error::other(
-            "Startup policy unavailable; core continues, inspect system shell",
-        ));
-    };
-    let ui = profile.join("charts-endpoint.json");
+    let ui = profile.join("ui-endpoint.json");
     let deadline = Instant::now() + Duration::from_secs(10);
     let url = loop {
-        let chart_pid = match rpc(&endpoint, Request::Plugins)? {
+        let host_pid = match rpc(&endpoint, Request::Plugins)? {
             Reply::Plugins { plugins, .. } => {
                 if plugins
                     .iter()
@@ -115,30 +110,29 @@ fn run() -> io::Result<()> {
                         },
                     );
                 }
-                let pid = plugins
+                plugins
                     .iter()
-                    .find(|p| p.id == "charts" && p.state == "running")
-                    .and_then(|p| p.pid);
-                if pid.is_none() && (!started_core || policy.plugins.get("charts") != Some(&true)) {
-                    println!(
-                        "KERN core running; chart host remains stopped. Profile: {}",
-                        profile.display()
-                    );
-                    return Ok(());
-                }
-                pid
+                    .find(|p| {
+                        p.id == "kern.ui-host" && matches!(p.state.as_str(), "running" | "starting")
+                    })
+                    .and_then(|p| p.pid)
             }
             _ => None,
         };
         if let Ok(bytes) = fs::read(&ui)
             && let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes)
-            && value["pid"].as_u64() == chart_pid.map(u64::from)
+            && host_pid.is_some()
+            && value["schema"] == 1
+            && value["pid"].as_u64() == host_pid.map(u64::from)
+            && value["kind"] == "ui_host"
             && let Some(url) = value["url"].as_str()
         {
             break url.to_owned();
         }
         if Instant::now() > deadline {
-            return Err(io::Error::other("Chart host did not start"));
+            return Err(io::Error::other(
+                "Required UI host did not start; core/native tray remain available, inspect logs",
+            ));
         }
         thread::sleep(Duration::from_millis(100));
     };

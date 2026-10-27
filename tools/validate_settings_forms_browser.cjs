@@ -113,7 +113,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
    if(initialRequest){initialRequest=false;await new Promise(resolve=>releaseInitial=resolve);return r.fulfill({json:original});}
    return r.continue();
   });
-  await c.goto(ui.url);await c.waitForFunction(()=>typeof openAppSettings==='function');await open(c,'charts');
+  await c.goto(ui.url);await c.waitForFunction(()=>document.querySelector('#appSettings')&&uiRegistry.ready);await open(c,'charts');
   await slider(c,34);await c.evaluate(()=>{document.querySelector('#saveAppSettings').click();document.querySelector('#saveAppSettings').click();});
   await c.waitForFunction(()=>!settingsSaving&&document.querySelector('#appearanceError').textContent.includes('сохранены'));
   assert.equal(posted,1);const latestRevision=await c.evaluate(()=>appearanceSaved.revision);

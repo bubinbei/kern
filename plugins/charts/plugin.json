@@ -1,9 +1,8 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "charts",
   "name": "Графики",
   "version": "0.1.0",
   "protocol": 1,
-  "executable": "kern-charts.exe",
-  "args": []
+  "component": {"kind":"builtin_ui","module":"charts","api":1}
 }

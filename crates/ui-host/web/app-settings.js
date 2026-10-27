@@ -13,7 +13,7 @@ function renderStartupSettings(content){
  content.append(element('p','muted','Флажки действуют при следующем запуске ядра. Сохранение не запускает и не останавливает процессы. «Остановить сейчас» не меняет автозапуск.'),element('p','','Сохранённая версия: '+startupSaved.policy.revision+' · '+(startupSaved.policy.origin==='legacy'?'импорт прежнего поведения':'новый профиль: аппаратный источник выключен по умолчанию')));
  const table=element('table'),body=element('tbody');
  for(const item of uiModules.values())if(item.plugin||item.id==='kern.shell'){
-  const row=element('tr'),choice=element('td'),input=element('input');input.type='checkbox';input.dataset.startupId=item.id;input.checked=item.id==='kern.shell'||startupDraft[item.id]===true;input.disabled=item.id==='kern.shell';input.setAttribute('aria-label','Запускать с KERN: '+item.settingsTitle);input.onchange=()=>{startupDraft[item.id]=input.checked;settingsEdited('startup');};choice.append(input,document.createTextNode(item.id==='kern.shell'?' Обязательная оболочка':' Запускать с KERN'));row.append(element('td','',item.settingsTitle),choice,element('td','muted',uiStateText(item)));body.append(row);
+  const required=item.id==='kern.shell'||item.plugin?.required===true,row=element('tr'),choice=element('td'),input=element('input');input.type='checkbox';input.dataset.startupId=item.id;input.checked=required||startupDraft[item.id]===true;input.disabled=required;input.setAttribute('aria-label','Запускать с KERN: '+item.settingsTitle);input.onchange=()=>{startupDraft[item.id]=input.checked;settingsEdited('startup');};choice.append(input,document.createTextNode(required?' Обязательный компонент':' Запускать с KERN'));row.append(element('td','',item.settingsTitle),choice,element('td','muted',uiStateText(item)));body.append(row);
  }
  table.append(body);content.append(table);
 }
@@ -176,29 +176,13 @@ function renderSettingsSections(){
  }
  const status=$('#settingsModuleState'),item=uiModule(settingsSection);if(status&&item){status.textContent=uiStateText(item);status.classList.toggle('error',item.availability==='absent');updateAppearanceActions();}
 }
-function renderChartSettings(content){
- if(!appearanceDraft){content.append(element('p','error',appearanceLoadError||'Настройки графиков недоступны'));return;}
-  content.append(element('p','muted','Плитка и границы дорожек. Изменения видны сразу; сохранение — отдельной кнопкой.'));
-  const preview=element('canvas');preview.id='appearancePreview';preview.setAttribute('aria-label','Предпросмотр двух соседних графиков');content.append(preview);
-  for(const [id,label,hint] of [['tile_left','Градиент слева','Яркость левого края'],['tile_right','Градиент справа','Яркость правого края'],['tile_overall','Общий градиент','Интенсивность перехода и оттенков плитки']]){
-   const row=element('label','appearanceSlider'),caption=element('span'),output=element('output','',appearanceDraft[id]+'%'),input=element('input');input.type='range';input.min='0';input.max='100';input.step='1';input.value=appearanceDraft[id];input.id='appearance-'+id;input.setAttribute('aria-label',label);output.htmlFor=input.id;caption.append(element('span','',label),output);input.oninput=()=>{appearanceDraft[id]=Number(input.value);chartAppearance={...appearanceDraft};output.textContent=input.value+'%';settingsEdited('charts');redrawAppearance();};row.append(caption,input,element('small','muted',hint));content.append(row);
-  }
-
-}
 function renderAppSettings(){
  clearInterval(backupStatusTimer);settingsGeneration++;
  const item=uiModule(settingsSection)||uiModule('general');settingsSection=item.id;item.settingsError='';
  const content=$('#settingsContent');content.replaceChildren(element('h3','',item.settingsTitle));const status=element('p','muted',uiStateText(item));status.id='settingsModuleState';content.append(status);previewTracks=[];
- try{item.settings(item,content);if(item.plugin||item.id==='kern.shell'){const text=item.id==='kern.shell'?'Оболочка обязательна':startupSaved?'Запускать с KERN: '+(startupSaved.policy.plugins[item.id]?'да':'нет'):'Автозапуск: неизвестно';const link=element('button','',text+' · Настроить…');link.onclick=()=>selectSettingsSection('startup');content.append(element('p',''),link);}}catch(error){item.settingsError=error.message;content.replaceChildren(element('h3','',item.settingsTitle),element('p','error','Ошибка раздела настроек: '+error.message));}
+ try{item.settings(item,content);if(item.plugin||item.id==='kern.shell'){const text=item.id==='kern.shell'||item.plugin?.required?'Компонент обязателен':startupSaved?'Запускать с KERN: '+(startupSaved.policy.plugins[item.id]?'да':'нет'):'Автозапуск: неизвестно';const link=element('button','',text+' · Настроить…');link.onclick=()=>selectSettingsSection('startup');content.append(element('p',''),link);}}catch(error){item.settingsError=error.message;content.replaceChildren(element('h3','',item.settingsTitle),element('p','error','Ошибка раздела настроек: '+error.message));}
  renderSettingsSections();$('#appearanceError').textContent=settingsFeedback[settingsSection]||'';
  $('#resetAppSettings').classList.toggle('hidden',settingsSection!=='charts');updateAppearanceActions();redrawAppearance();
-}
-function drawAppearancePreview(){
- const canvas=$('#appearancePreview');if(!canvas||!$('#appSettings').open)return;
- const ratio=uPlot.pxRatio,width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);if(width<1||height<1)return;
- if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
- const ctx=canvas.getContext('2d');previewTracks=previewTracks.length?previewTracks:[{from:1700000000000,to:1700000300000,tileSeed:17},{from:1700000000000,to:1700000300000,tileSeed:18}];
- previewTracks.forEach((item,i)=>{const left=i*width/2,w=width/2;tileGrid(item,{ctx,bbox:{left,top:0,width:w,height},valToPos:t=>(t-item.from)/(item.to-item.from)*height});ctx.strokeStyle=i?'#83a598':'#fabd2f';ctx.lineWidth=1.5*ratio;ctx.beginPath();for(let y=0;y<=height;y+=4*ratio){const x=left+w*(.45+.12*Math.sin(y/ratio/24+i));if(y===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();});
 }
 function setupAppSettings(){
  const dialog=element('dialog');dialog.id='appSettings';dialog.innerHTML='<div class="appSettingsHeading"><h2>Настройки</h2><span class="spacer"></span><button id="reloadAppSettings">Перечитать</button><button id="closeAppSettings" class="iconButton" aria-label="Закрыть настройки">×</button></div><div class="appSettingsBody"><aside id="settingsSections" aria-label="Разделы настроек"></aside><section id="settingsContent"></section></div><p id="appearanceError" role="status"></p><div class="settingsFooter"><button id="resetAppSettings">По умолчанию</button><span class="spacer"></span><button id="cancelAppSettings">Отмена</button><button id="saveAppSettings" class="primary" disabled>Сохранить</button></div>';document.body.append(dialog);

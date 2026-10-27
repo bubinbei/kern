@@ -13,7 +13,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{spa
   await page.goto(ui.url);await page.waitForFunction(()=>uiRegistry.ready&&plots.length===6);
   const runtime_assets={};
   for(const [url,file] of [['/app-files.js','app-files.js'],['/ui-registry.js','ui-registry.js'],['/app-settings.js','app-settings.js'],['/app.js','app.js'],['/app.css','app.css'],['/','index.html']]){
-   const response=await page.request.get(base+url),bytes=(await response.body()).toString('utf8').replace(/\r\n/g,'\n'),source=fs.readFileSync(path.join('crates/charts/web',file),'utf8').replace(/\r\n/g,'\n');assert.equal(bytes,source,'Served asset differs from source: '+file);runtime_assets[file]=crypto.createHash('sha256').update(bytes).digest('hex');
+   const response=await page.request.get(base+url),bytes=(await response.body()).toString('utf8').replace(/\r\n/g,'\n'),source=fs.readFileSync(path.join('crates/ui-host/web',file),'utf8').replace(/\r\n/g,'\n');assert.equal(bytes,source,'Served asset differs from source: '+file);runtime_assets[file]=crypto.createHash('sha256').update(bytes).digest('hex');
   }
   const api=(route,body)=>page.evaluate(([route,body])=>api(route,body),[route,body]);
   const nav=async id=>{await page.locator(`#moduleTabs [data-module="${id}"]`).click();await page.waitForFunction(id=>uiRegistry.active.id===id,id);};

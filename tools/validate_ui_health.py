@@ -90,7 +90,8 @@ def main(browser_script='tools/validate_ui_health_browser.cjs', stage='U0', star
         assert after > before and not errors, errors
         files = [*list((ROOT / 'crates/charts/web').glob('*.js')),
                  *list((ROOT / 'crates/charts/src').glob('*.rs')),
-                 ROOT / 'crates/charts/web/app.css', ROOT / 'crates/charts/web/index.html']
+                 *list((ROOT / 'crates/ui-host/src').glob('*.rs')), *list((ROOT / 'crates/ui-host/web').glob('*.js')),
+                 ROOT / 'crates/charts/web/chart.css', ROOT / 'crates/ui-host/web/app.css', ROOT / 'crates/ui-host/web/index.html']
         if stage=='U4':
             files += [ROOT / 'crates/shell/src/native.rs',ROOT / 'crates/shell/src/storage_helper.rs',ROOT / 'crates/recorder/src/main.rs',ROOT / 'crates/engine/src/storage.rs',ROOT / 'crates/engine/src/storage/segments.rs']
         digest = hashlib.sha256()

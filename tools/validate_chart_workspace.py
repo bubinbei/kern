@@ -130,8 +130,9 @@ def main():
         final = rpc(profile, 'status')['status']
         assert final['boot'] > before['boot'] and not errors, errors
         paths = sorted([*list((ROOT / 'crates/charts/src').glob('*.rs')),
+                 *list((ROOT / 'crates/ui-host/src').glob('*.rs')), *list((ROOT / 'crates/ui-host/web').glob('*.js')),
                         *list((ROOT / 'crates/charts/web').glob('*.js')),
-                        ROOT / 'crates/charts/web/index.html', ROOT / 'crates/charts/web/app.css'])
+                        ROOT / 'crates/ui-host/web/index.html', ROOT / 'crates/charts/web/chart.css', ROOT / 'crates/ui-host/web/app.css'])
         digest = hashlib.sha256()
         for path in paths:
             digest.update(path.relative_to(ROOT).as_posix().encode() + b'\0')

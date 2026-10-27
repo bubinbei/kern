@@ -95,6 +95,7 @@ fn client(
                     | Request::PluginControl { .. }
                     | Request::ShellPulse { .. }
                     | Request::ShellClosed { .. }
+                    | Request::UiHostPulse { .. }
             ) {
                 let response = if let Some(manager) = management {
                     if manager.try_send((envelope.request, tx)).is_err() {

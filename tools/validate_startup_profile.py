@@ -64,7 +64,7 @@ def main():
         (worker/'plugin.json').write_text(json.dumps(worker_manifest))
         profile=QA/'profile-a';child=start(profile,packages)
         p=policy(profile);assert p['origin']=='new' and p['plugins']['im2480'] is False
-        wait(lambda:plugin(profile,'charts')['pid'] and plugin(profile,'processor')['pid'])
+        wait(lambda:plugin(profile,'charts')['state']=='running' and plugin(profile,'processor')['pid'] and plugin(profile,'kern.ui-host')['pid'])
         assert plugin(profile,'im2480')['pid'] is None and plugin(profile,'test.worker')['pid'] is None
         assert rpc(profile,'calibration')['revision']==0
         raw(profile,'u5-first')
@@ -160,11 +160,11 @@ def main():
         mutate(default,'stop');wait(lambda:not (default/'endpoint.json').exists())
         checks.append('Packaged launcher chooses an isolated LOCALAPPDATA profile from another cwd and never creates a portable profile or test calibration')
 
-        scope=[p for folder in ['crates/core','crates/protocol','crates/plugins','crates/launch','crates/im2480','crates/charts'] for p in (ROOT/folder).rglob('*') if p.suffix in ('.rs','.js','.css','.html','.toml')]
+        scope=[p for folder in ['crates/core','crates/protocol','crates/plugins','crates/launch','crates/im2480','crates/charts','crates/ui-host'] for p in (ROOT/folder).rglob('*') if p.suffix in ('.rs','.js','.css','.html','.toml')]
         scope += [ROOT/'Cargo.lock',ROOT/'plugins/im2480/plugin.json',ROOT/'tools/package_prototype.py']
         digest=hashlib.sha256()
         for f in sorted(scope):digest.update(f.relative_to(ROOT).as_posix().encode()+b'\0');digest.update(f.read_bytes().replace(b'\r\n',b'\n'))
-        report=dict(schema=1,passed=True,date=datetime.now(timezone(timedelta(hours=4))).isoformat(timespec='seconds'),stage='U5',checks=checks,browser=browser_report,hardware_ports_used=False,im2480_process='Compiled synthetic probe; no device APIs',source_scope=[p.relative_to(ROOT).as_posix() for p in sorted(scope)],source_sha256=digest.hexdigest(),binaries={n:hashlib.sha256((REL/(n+'.exe')).read_bytes()).hexdigest() for n in ['kern-core','kern-shell','kern-launch','kern-charts','im2480','kern-processor','kern-recorder']},not_checked=['Working profile/dist deployment','Actual COM/hardware','Power-loss durability','Weak hardware/endurance/macOS'])
+        report=dict(schema=1,passed=True,date=datetime.now(timezone(timedelta(hours=4))).isoformat(timespec='seconds'),stage='U5',checks=checks,browser=browser_report,hardware_ports_used=False,im2480_process='Compiled synthetic probe; no device APIs',source_scope=[p.relative_to(ROOT).as_posix() for p in sorted(scope)],source_sha256=digest.hexdigest(),binaries={n:hashlib.sha256((REL/(n+'.exe')).read_bytes()).hexdigest() for n in ['kern-core','kern-shell','kern-launch','kern-ui-host','kern-charts','im2480','kern-processor','kern-recorder']},not_checked=['Working profile/dist deployment','Actual COM/hardware','Power-loss durability','Weak hardware/endurance/macOS'])
         (QA/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
         print(json.dumps(dict(passed=True,report=str(QA/'report.json'))))
     finally:

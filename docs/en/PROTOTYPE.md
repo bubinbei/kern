@@ -1,5 +1,6 @@
 # First end-to-end KERN prototype
 
+U6: new bundles use a [required UI host](UI_HOST.md). The common interface opens independently of charts enablement; charts launches no separate process. Old dist is not replaced. Settings/data formats are preserved; next is U7 coordinated delivery after validation/profile copy.
 After U5, source/release uses [profiles and saved startup policy](PROFILE_STARTUP.md). Working dist remains old: the new instructions below apply to a newly built bundle, not an automatic upgrade of the working installation.
 
 The parameter workspace is compact: used definitions on the left, unused on the right, collapsible thematic groups and independent searches. Actions use a compact row; tested Windows/Chrome at 1280×720 gives 14px table text and 25px rows. Long names use ellipsis with full tooltips; header indicators stay on one line. This does not guarantee identical geometry at arbitrary system scaling.

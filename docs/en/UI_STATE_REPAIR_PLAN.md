@@ -1,8 +1,17 @@
 # Repairing KERN's interface, settings, and file overview
 
-Status: **U0–U5 completed on 2026-10-27; U6–U7 remain**. The overall work is not complete. Prepared on 2026-10-26 against revision `b086bdf`. Basis: the [audit](AUDIT_2026-10-26.md) and the owner's report that settings are not retained and file locations are unclear.
+Status: **U0–U6 completed on 2026-10-27; U7 remains**. The overall work is not complete. Prepared on 2026-10-26 against revision `b086bdf`. Basis: the [audit](AUDIT_2026-10-26.md) and the owner's report that settings are not retained and file locations are unclear.
 
 This document deliberately specifies the order, boundaries, and validation for each step. The next implementer must complete one stage at a time, preserve the existing interface, and not declare success based on a successful build alone.
+
+## Completed U6
+
+Mandatory `kern-ui-host` is physically extracted: common HTTP/API, tabs/navigation, settings forms, parameters, IM2480, file/writer views moved to the new crate. Charts retains renderer/CSS/gradient form; schema2 builtin_ui API1 enables it without exe/PID. Native/legacy schema1 stays readable; a validated old charts manifest becomes a renderer without spawning its old host. Trusted assets are embedded at build time; there is no external JS sandbox. Profile preferences survive Stop/package removal.
+
+Required-host supervision uses a private session/accept-loop progress, 2 s pulse, 10 s lease, 1 s retry, three launches/60 s and manual retry in the native shell. Headless raw, acquisition and writers stay independent. Launcher opens ui-endpoint after kind/PID validation even with charts disabled. After host restart the old window must be reopened; its key is not transferred automatically. Contract and explanation: [UI_HOST](UI_HOST.md).
+
+[U6 evidence](../validation/ui-host-20261027.json): real QA bundle, six synthetic channels, managed browser disable/removal/return/fault, retained forms/workspace/flags and stopped plot requests; then actual owned-host termination/suspension, restart/safe mode/retry, schema1, headless and missing exe. A discovered race is fixed: module_disabled during rescan must not permanently fault the renderer. 86 Rust/13 Python, fmt/clippy/release and targeted regressions passed. Working profile/COM/dist unchanged. Next is U7, not completion of the overall plan.
+
 
 ## Completed stage U0
 

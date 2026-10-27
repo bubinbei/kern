@@ -63,7 +63,7 @@ fn valid(p: &StartupPolicy) -> io::Result<()> {
         || !matches!(p.origin.as_str(), "new" | "legacy")
         || p.plugins.len() > 32
         || p.plugins.keys().any(|id| {
-            id == "kern.shell"
+            matches!(id.as_str(), "kern.shell" | "kern.ui-host")
                 || id.is_empty()
                 || id.len() > 64
                 || !id

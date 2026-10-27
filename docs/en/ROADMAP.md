@@ -1,6 +1,6 @@
 # Stages and acceptance
 
-U4 completed on 2026-10-27: [file inventory/bridge](DATA_FILES.md), [report](../validation/file-inventory-20261027.json). U5 is complete: [profile/migration/startup](PROFILE_STARTUP.md), [report](../validation/startup-profile-20261027.json). Next: **U6 mandatory UI-host**, then U7 delivery. Working dist remains unchanged; earlier stage results below are historical.
+U4 completed on 2026-10-27: [file inventory/bridge](DATA_FILES.md), [report](../validation/file-inventory-20261027.json). U5 is complete: [profile/migration/startup](PROFILE_STARTUP.md), [report](../validation/startup-profile-20261027.json). U6 is complete: [mandatory UI-host/optional charts](UI_HOST.md). Next: **U7 integration and delivery**. Working dist remains unchanged; earlier stage results below are historical.
 
 ## Stabilization priority following the 26 October 2026 audit
 

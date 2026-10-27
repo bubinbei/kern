@@ -181,6 +181,10 @@ pub enum Request {
     ShellClosed {
         session: String,
     },
+    UiHostPulse {
+        session: String,
+        tick: u64,
+    },
     OpenSource {
         id: String,
         resource: String,
@@ -443,6 +447,16 @@ pub struct PluginView {
     pub pid: Option<u32>,
     pub required: bool,
     pub detail: String,
+    #[serde(default)]
+    pub kind: PluginKind,
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PluginKind {
+    #[default]
+    Native,
+    BuiltinUi,
+    System,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

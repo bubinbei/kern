@@ -126,7 +126,7 @@ def main():
             return True
         U.EnumWindows(cancel_dialog,0)
         assert status(profile)['raw_batches']==0
-        assert len(rpc(profile,'plugins')['plugins'])==2; checks.append('discovery_does_not_execute')
+        assert {p['id'] for p in rpc(profile,'plugins')['plugins']}=={'kern.shell','kern.ui-host','kern.synthetic'}; checks.append('discovery_does_not_execute')
         edit=U.GetDlgItem(hwnd,121); assert edit
         value=C.create_unicode_buffer('1700')
         assert U.SendMessageW(edit,0x0c,0,C.addressof(value)) # WM_SETTEXT updates the cross-process EDIT control.
@@ -136,8 +136,9 @@ def main():
         assert conflict['code']=='revision_conflict'; checks.append('stale_settings_revision_rejected')
         assert rpc(profile,'plugin_control',id='kern.shell',action='stop')['code']=='required'; checks.append('required_shell_cannot_be_disabled')
         lst=U.GetDlgItem(hwnd,120)
-        until(lambda:U.SendMessageW(lst,0x18b,0,0)==2) # LB_GETCOUNT: wait for actual UI state.
-        U.SendMessageW(lst,0x186,1,0) # LB_SETCURSEL
+        until(lambda:U.SendMessageW(lst,0x18b,0,0)==3) # LB_GETCOUNT: two required components plus synthetic source.
+        index=next(i for i,p in enumerate(rpc(profile,'plugins')['plugins']) if p['id']=='kern.synthetic')
+        U.SendMessageW(lst,0x186,index,0) # LB_SETCURSEL: identity, not a fixed row number.
         U.PostMessageW(hwnd,0x111,102,0)
         until(lambda:status(profile)['raw_batches']>=4); checks.append('gui_starts_synthetic_package')
         # The same cached icon is mirrored in WM_GETICON for titlebar/accessibility.
@@ -157,7 +158,7 @@ def main():
         taskbar=U.RegisterWindowMessageW('TaskbarCreated');U.PostMessageW(hwnd,taskbar,0,0);until(lambda:tray_exists(hwnd));checks.append('taskbar_restart_notification_recreates_owned_icon')
         U.PostMessageW(hwnd,0x111,103,0)
         until(lambda:status(profile)['active_sources']==0)
-        until(lambda:rpc(profile,'plugins')['plugins'][1]['state']=='stopped'); checks.append('cooperative_stop_closes_source')
+        until(lambda:next(p for p in rpc(profile,'plugins')['plugins'] if p['id']=='kern.synthetic')['state']=='stopped'); checks.append('cooperative_stop_closes_source')
         assert rpc(profile,'plugin_control',id='kern.synthetic',action='start')['result']=='accepted'
         until(lambda:status(profile)['active_sources']==1); checks.append('package_restarts_with_new_source_session')
         before=status(profile)['raw_batches']; old=kill_shell_owned(profile,core)

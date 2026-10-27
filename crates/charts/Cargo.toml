@@ -5,10 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 [dependencies]
-kern-protocol.workspace = true
-kern-backup.workspace = true
-kern-engine.workspace = true
-serde_json.workspace = true
-kern-im2480 = { path = "../im2480" }
+kern-ui-host = { path = "../ui-host" }
 [lints]
 workspace = true
