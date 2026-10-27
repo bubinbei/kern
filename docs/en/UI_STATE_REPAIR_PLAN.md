@@ -1,8 +1,16 @@
 # Repairing KERN's interface, settings, and file overview
 
-Status: **U0–U6 completed on 2026-10-27; U7 remains**. The overall work is not complete. Prepared on 2026-10-26 against revision `b086bdf`. Basis: the [audit](AUDIT_2026-10-26.md) and the owner's report that settings are not retained and file locations are unclear.
+Status: **U0–U7 accepted on 2026-10-27 for the prototype**. Operational acceptance and working-profile migration remain separate. Prepared on 2026-10-26 against revision `b086bdf`. Basis: the [audit](AUDIT_2026-10-26.md) and the owner's report that settings are not retained and file locations are unclear.
 
 This document deliberately specifies the order, boundaries, and validation for each step. The next implementer must complete one stage at a time, preserve the existing interface, and not declare success based on a successful build alone.
+
+## Completed U7
+
+A separate `dist/Kern-Prototype-0.1.0-U7` bundle is accepted with required UI host, optional renderer, forms/profile settings and schema2 resource manifest. Hash/inventory checks compare seven unique executables against release; packaging refuses occupied executables before writing and excludes user files/profiles. `Start-Prototype.cmd` and new `Stop-Prototype.cmd` select only new `data/isolated`, with IM2480 off. Launching does not depend on PATH executable discovery. The status row no longer covers curve titles, checked by element geometry. The running old installation and 4 GiB database are not replaced.
+
+[U7 evidence](../validation/release-20261027.json): fmt/clippy/release, 88 Rust/17 Python, 17 integration suites and coverage of ten scenarios. The packaged launcher works from another cwd and retains native/IM/map/UI/backup/startup state across full restart; explicit stops/backlog preserve acknowledged raw. A real Windows read-only failure retains file/draft. The previous KERN executable creates only synthetic legacy data headlessly; a complete stopped copy is verified, only that copy is adopted, and the original remains unchanged. A separate existing Unicode path is accepted by Win32 without creating non-ASCII names; visual selection was not inspected. Some UI/HTTP/quota faults are injected, not physical full-volume acceptance.
+
+The display portion of A10 is fixed: a bucket cannot draw continuity across repeated gaps. Its gap envelope is conservative, response stays within 5000 points and raw/archives are unchanged; 1024 quality patterns × 3 arrival orders. A10 long-query cost remains. Launch/verification/rollback and limits: [DELIVERY](DELIVERY.md). All U stages are accepted for the prototype; working migration/COM, weak hardware, GPU/72 hours/power loss, retention/drain/live-copy remain separate tasks.
 
 ## Completed U6
 

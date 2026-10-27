@@ -7,7 +7,7 @@ updated: 2026-10-27
 
 # KERN — прототип 0.1.0; стабилизация
 
-U0–U6+A01 source/release проверены;dist прежняя. U6:5process/4browser;UI_HOST.md. Далее U7;retention/drain отдельно. Профиль26.10 quota4ГиБ;приём не возобновлён. Историю не удалять/квоту не повышать.
+U0–U7+A01 приняты;новая dist/Kern-Prototype-0.1.0-U7;старая сохранена. DELIVERY.md. Профиль26.10 quota4ГиБ,приём не возобновлён. Далее активация копии;retention/drain. Историю не удалять/квоту не повышать.
 
 Rust1.96/Win11;IM2480→redb→processor→uPlot/CSV/backup. Ядро единственный писатель,disk ack до публикации. A01:measurements.redb+history-manifest.json+history/*.redb;4ГиБ/сегмент,без удаления. CRC/collection ID/checkpoint≤16МиБ;4096файлов/manifest1МиБ;cache16+2МиБ. Startup snapshot+tail;legacy целиком один раз,check все события. Сквозные ID/history/raw/plot/restore. Перенос:весь профиль;downgradeнет. STORAGE_LIFECYCLE.md;KJN сохранён,R2 впереди.
 
@@ -19,4 +19,4 @@ kern-shell+ui-host обязательны;charts builtin API1 безPID/exe;UI_H
 
 Backup hourly-v2:все raw/control,params10с+CRC-рецепты;файл/час или карта с причиной,папка/сутки;State≤16МиБ,блок≤1МиБ/target256КиБ,Zstd1,.tail/footer;v1 читается. Restore baseline+исходныеseq/ArchiveBaseline48КиБ. Не менять на свечи/1с. Надзор3старта/60с,lease15с,progress20с;stop запрещает restart.
 
-Повтор86Rust/13Python; прежние native/process/browser — CORE_VALIDATION. Не приняты COM/Win10/J4125/macOS/GPU/72ч/power-loss/объём. ASCII пути,AGENTS/MATERIALS;live COM/данные не трогать без задачи.
+88Rust/17Python;17E2E/10сценариев;CORE_VALIDATION/DELIVERY. Не приняты COM/Win10/J4125/macOS/GPU/72ч/power-loss/объём. ASCII пути,AGENTS/MATERIALS;live COM/данные не трогать без задачи.

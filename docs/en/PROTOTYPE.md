@@ -1,6 +1,8 @@
 # First end-to-end KERN prototype
 
-U6: new bundles use a [required UI host](UI_HOST.md). The common interface opens independently of charts enablement; charts launches no separate process. Old dist is not replaced. Settings/data formats are preserved; next is U7 coordinated delivery after validation/profile copy.
+U7: separate ready bundle `dist/Kern-Prototype-0.1.0-U7`. Root Start-Prototype/Stop-Prototype select a new isolated profile without hardware intake. Previous executables/measurements are not replaced. [Launch, integrity and rollback preparation](DELIVERY.md); [combined acceptance](../validation/release-20261027.json).
+
+U6: new bundles use a [required UI host](UI_HOST.md). The common interface opens independently of charts enablement; charts launches no separate process. Old dist is not replaced. Settings/data formats are preserved; U7 delivery is separate; working-profile activation is still pending.
 After U5, source/release uses [profiles and saved startup policy](PROFILE_STARTUP.md). Working dist remains old: the new instructions below apply to a newly built bundle, not an automatic upgrade of the working installation.
 
 The parameter workspace is compact: used definitions on the left, unused on the right, collapsible thematic groups and independent searches. Actions use a compact row; tested Windows/Chrome at 1280×720 gives 14px table text and 25px rows. Long names use ellipsis with full tooltips; header indicators stay on one line. This does not guarantee identical geometry at arbitrary system scaling.
@@ -13,7 +15,7 @@ An experimental Windows pipeline is implemented: **IM2480 → redb → separate 
 
 ## Launch
 
-Local bundle: `dist/Kern-Prototype-0.1.0`. Open its `Start-Kern.cmd`, or `Start-Prototype.cmd` at the project root. Core starts installed plugins according to saved policy; new profiles enable software components and leave IM2480 off. Reopening only attaches to the running profile. Configure COM/modules with acquisition stopped; settings are saved to `profile/plugins/im2480/config.json`. New default profiles use LOCALAPPDATA; existing portable profiles remain in place. Resolver details: PROFILE_STARTUP.
+New local bundle: `dist/Kern-Prototype-0.1.0-U7`; use `Start-Kern-Isolated.cmd` first. Previous `dist/Kern-Prototype-0.1.0` stays separate. Open its `Start-Kern.cmd`, or `Start-Prototype.cmd` at the project root. Core starts installed plugins according to saved policy; new profiles enable software components and leave IM2480 off. Reopening only attaches to the running profile. Configure COM/modules with acquisition stopped; settings are saved to `profile/plugins/im2480/config.json`. New default profiles use LOCALAPPDATA; existing portable profiles remain in place. Resolver details: PROFILE_STARTUP.
 
 The chart window currently uses installed Edge or Chrome in application mode with a separate browser-profile directory. No internet/CDN is needed: uPlot/JS/CSS are embedded in the host executable. This is a temporary delivery mechanism for the first web screen, not a final embedded-WebView choice. The native service window remains separate. There is no remote access: the host listens on a random `127.0.0.1` port, issues a separate presentation key and never exposes the core IPC token to the browser.
 

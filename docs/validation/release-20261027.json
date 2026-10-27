@@ -1,0 +1,1521 @@
+{
+  "schema": 1,
+  "stage": "U7",
+  "passed": true,
+  "date": "2026-10-27T18:48:22.386477+00:00",
+  "source": {
+    "sha256": "a9fd635c91c9c20f0774e9776274c95301efc54f5269c285b912c54dbbe9ef0d",
+    "scope": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "crates/backup/Cargo.toml",
+      "crates/backup/src/lib.rs",
+      "crates/backup/src/timed.rs",
+      "crates/charts/Cargo.toml",
+      "crates/charts/src/main.rs",
+      "crates/charts/web/app-workspace.js",
+      "crates/charts/web/chart-renderer.js",
+      "crates/charts/web/chart-settings.js",
+      "crates/charts/web/chart.css",
+      "crates/core/Cargo.toml",
+      "crates/core/src/desktop/required_ui.rs",
+      "crates/core/src/desktop.rs",
+      "crates/core/src/main.rs",
+      "crates/core/src/server.rs",
+      "crates/demo/Cargo.toml",
+      "crates/demo/src/main.rs",
+      "crates/engine/Cargo.toml",
+      "crates/engine/src/calibration.rs",
+      "crates/engine/src/journal.rs",
+      "crates/engine/src/journal_tests.rs",
+      "crates/engine/src/lib.rs",
+      "crates/engine/src/processing.rs",
+      "crates/engine/src/state.rs",
+      "crates/engine/src/storage/segments.rs",
+      "crates/engine/src/storage.rs",
+      "crates/im2480/Cargo.toml",
+      "crates/im2480/src/control.rs",
+      "crates/im2480/src/lib.rs",
+      "crates/im2480/src/main.rs",
+      "crates/im2480/src/management.rs",
+      "crates/im2480/src/native_port.rs",
+      "crates/im2480/src/profile_config.rs",
+      "crates/im2480/src/tests.rs",
+      "crates/launch/Cargo.toml",
+      "crates/launch/src/main.rs",
+      "crates/plugins/Cargo.toml",
+      "crates/plugins/src/lib.rs",
+      "crates/plugins/src/startup.rs",
+      "crates/processor/Cargo.toml",
+      "crates/processor/parameter-library.json",
+      "crates/processor/src/main.rs",
+      "crates/protocol/Cargo.toml",
+      "crates/protocol/src/lib.rs",
+      "crates/recorder/Cargo.toml",
+      "crates/recorder/src/backup.rs",
+      "crates/recorder/src/main.rs",
+      "crates/recorder/src/timed_backup.rs",
+      "crates/shell/Cargo.toml",
+      "crates/shell/src/health.rs",
+      "crates/shell/src/main.rs",
+      "crates/shell/src/native.rs",
+      "crates/shell/src/storage_helper.rs",
+      "crates/ui-host/Cargo.toml",
+      "crates/ui-host/src/backup_settings.rs",
+      "crates/ui-host/src/chart_annotations.rs",
+      "crates/ui-host/src/im2480_web.rs",
+      "crates/ui-host/src/lib.rs",
+      "crates/ui-host/src/main.rs",
+      "crates/ui-host/src/native_files.rs",
+      "crates/ui-host/src/parameter_library.rs",
+      "crates/ui-host/src/presentation_settings.rs",
+      "crates/ui-host/src/profile_files.rs",
+      "crates/ui-host/src/storage_inventory.rs",
+      "crates/ui-host/web/app-files.js",
+      "crates/ui-host/web/app-health.js",
+      "crates/ui-host/web/app-settings.js",
+      "crates/ui-host/web/app.css",
+      "crates/ui-host/web/app.js",
+      "crates/ui-host/web/im2480.js",
+      "crates/ui-host/web/index.html",
+      "crates/ui-host/web/parameter-catalog.js",
+      "crates/ui-host/web/parameter-library.js",
+      "crates/ui-host/web/parameter-settings.js",
+      "crates/ui-host/web/ui-registry.js",
+      "plugins/backup/plugin.json",
+      "plugins/calibration.example.json",
+      "plugins/charts/plugin.json",
+      "plugins/csv/plugin.json",
+      "plugins/im2480/config.example.json",
+      "plugins/im2480/plugin.json",
+      "plugins/processor/plugin.json",
+      "plugins/synthetic/plugin.json",
+      "tests/test_bundle_manifest.py",
+      "tests/test_docs_sync.py",
+      "tests/test_project_context.py",
+      "tools/bundle_manifest.py",
+      "tools/docs_sync.py",
+      "tools/fixtures/startup_probe.rs",
+      "tools/im2480_test_peer.py",
+      "tools/measure_core.py",
+      "tools/measure_prototype.py",
+      "tools/package_core.py",
+      "tools/package_prototype.py",
+      "tools/project_context.py",
+      "tools/validate_backup_settings.py",
+      "tools/validate_backup_settings_browser.cjs",
+      "tools/validate_chart_workspace.py",
+      "tools/validate_chart_workspace_browser.cjs",
+      "tools/validate_charts_transport.py",
+      "tools/validate_core.py",
+      "tools/validate_desktop.py",
+      "tools/validate_file_inventory.py",
+      "tools/validate_file_inventory_browser.cjs",
+      "tools/validate_hourly_backup.py",
+      "tools/validate_hourly_backup_browser.cjs",
+      "tools/validate_im2480.py",
+      "tools/validate_im2480_live.py",
+      "tools/validate_im2480_modules.py",
+      "tools/validate_im2480_modules_browser.cjs",
+      "tools/validate_parameter_presets.py",
+      "tools/validate_parameter_presets_browser.cjs",
+      "tools/validate_parameter_settings.py",
+      "tools/validate_parameter_settings_browser.cjs",
+      "tools/validate_prototype.py",
+      "tools/validate_prototype_browser.cjs",
+      "tools/validate_prototype_managed.py",
+      "tools/validate_release.py",
+      "tools/validate_segmented_history.py",
+      "tools/validate_settings_forms.py",
+      "tools/validate_settings_forms_browser.cjs",
+      "tools/validate_startup_profile.py",
+      "tools/validate_startup_profile_browser.cjs",
+      "tools/validate_ui_delivery.py",
+      "tools/validate_ui_delivery_browser.cjs",
+      "tools/validate_ui_health.py",
+      "tools/validate_ui_health_browser.cjs",
+      "tools/validate_ui_host.py",
+      "tools/validate_ui_host_browser.cjs",
+      "tools/validate_ui_registry.py",
+      "tools/validate_ui_registry_browser.cjs"
+    ]
+  },
+  "bundle": {
+    "passed": true,
+    "files": 162,
+    "source_sha256": "a9fd635c91c9c20f0774e9776274c95301efc54f5269c285b912c54dbbe9ef0d",
+    "binaries": {
+      "kern-core": "dd2189b7c17476209dbbdd39c6bf9cdc9359334b11358c394d4919cdc645df96",
+      "kern-shell": "9479955938942d0b10bca1cfbc76d916903c3541b81095de3a016f16386e7bf9",
+      "kern-ui-host": "467576d239e49b7d0b4255f334b1136c612ab77b0840f27c5bf0af27d2604231",
+      "kern-launch": "58393d16fdc4cf9a46169f10c6b9fd2b63d8638f4e6e0885f825c2a8fc3241b8",
+      "im2480": "e87b038ec931dacb177f4684be1ac84e703b1632827a0e17eebeae1dfb570285",
+      "kern-processor": "073fb597212246265b9c5838c05635fd260ee7f57491baddeba4a51b51ea64e7",
+      "kern-recorder": "f66dfe9cd62e6fd04aa5d07cbfc896f88c46bf5628e89b0d7e95bba9389d8b0d"
+    }
+  },
+  "coverage": {
+    "1_persistence_restart_profiles_cwd": [
+      "ui_delivery",
+      "parameter_settings",
+      "startup_profile",
+      "chart_workspace",
+      "entrypoints"
+    ],
+    "2_conflict_and_late_get": [
+      "settings_forms",
+      "chart_workspace",
+      "startup_profile"
+    ],
+    "3_failed_write_corrupt_schema_lost_reply": [
+      "ui_delivery",
+      "core",
+      "settings_forms",
+      "chart_workspace"
+    ],
+    "4_dirty_navigation_scopes": [
+      "settings_forms",
+      "ui_registry"
+    ],
+    "5_flags_port_browser_storage": [
+      "chart_workspace"
+    ],
+    "6_missing_parameter_binding": [
+      "chart_workspace"
+    ],
+    "7_independent_stop_and_backlog": [
+      "ui_delivery",
+      "ui_host"
+    ],
+    "8_native_file_bridge": [
+      "file_inventory",
+      "native_unicode_supplement"
+    ],
+    "9_backup_paths_sizes_quota": [
+      "file_inventory",
+      "backup_settings",
+      "ui_health"
+    ],
+    "10_density_hidden_polling_raw_and_gaps": [
+      "ui_delivery",
+      "ui_registry",
+      "parameter_settings",
+      "cargo-tests"
+    ]
+  },
+  "steps": [
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "seconds": 0.39,
+      "log": "target/qa/release-20261027-224225/fmt.log",
+      "passed": true
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "seconds": 0.51,
+      "log": "target/qa/release-20261027-224225/clippy.log",
+      "passed": true
+    },
+    {
+      "name": "cargo-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "seconds": 7.97,
+      "log": "target/qa/release-20261027-224225/cargo-tests.log",
+      "passed": true
+    },
+    {
+      "name": "python-tests",
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "seconds": 1.89,
+      "log": "target/qa/release-20261027-224225/python-tests.log",
+      "passed": true
+    },
+    {
+      "name": "release-build",
+      "command": [
+        "cargo",
+        "build",
+        "--workspace",
+        "--release",
+        "--locked"
+      ],
+      "seconds": 0.11,
+      "log": "target/qa/release-20261027-224225/release-build.log",
+      "passed": true
+    },
+    {
+      "name": "package",
+      "command": [
+        "python",
+        "tools/package_prototype.py",
+        "--output",
+        "dist/Kern-Prototype-0.1.0-U7"
+      ],
+      "seconds": 0.56,
+      "log": "target/qa/release-20261027-224225/package.log",
+      "passed": true
+    },
+    {
+      "name": "ui_delivery",
+      "command": [
+        "python",
+        "tools/validate_ui_delivery.py",
+        "--bundle",
+        "dist/Kern-Prototype-0.1.0-U7"
+      ],
+      "seconds": 17.18,
+      "log": "target/qa/release-20261027-224225/ui_delivery.log",
+      "passed": true,
+      "report": "target/qa/ui-delivery-20261027-224237/report.json",
+      "report_sha256": "85c1a814294852d4fe1a90bb4fc80aec29729bdd734a926561e70149b43633f8",
+      "evidence": {
+        "schema": 1,
+        "stage": "U7",
+        "passed": true,
+        "date": "2026-10-27T18:42:54.389822+00:00",
+        "checks": [
+          "Fresh packaged launch from another cwd, hardware off, real UI settings and actual read-only write refusal",
+          "Explicit charts/processor/backup stop never respawns; raw continues, processor backlog catches up and every acknowledged batch remains exact",
+          "Full packaged restart retains native/IM/calibration/UI/backup/startup state, changes browser endpoint, obeys CSV policy and preserves unique CSV records",
+          "Previous installed core creates a synthetic legacy ledger headlessly; stopped full copy is byte-verified, new core adopts only copy and leaves original unchanged"
+        ],
+        "browser": [
+          {
+            "passed": true,
+            "checks": [
+              "All gradients, interval, scale, widths and flag save; actual Windows read-only failure preserves file/draft and reports failure",
+              "Backup destination/compression and desired startup save separately from current process intent"
+            ],
+            "page_errors": []
+          },
+          {
+            "passed": true,
+            "checks": [
+              "New browser after full packaged core restart restores all supported profile documents and controls at 1280x720"
+            ],
+            "page_errors": []
+          }
+        ],
+        "acknowledged_batches": 70,
+        "csv_rows": 420,
+        "bundle": {
+          "passed": true,
+          "files": 162,
+          "source_sha256": "a9fd635c91c9c20f0774e9776274c95301efc54f5269c285b912c54dbbe9ef0d",
+          "binaries": {
+            "kern-core": "dd2189b7c17476209dbbdd39c6bf9cdc9359334b11358c394d4919cdc645df96",
+            "kern-shell": "9479955938942d0b10bca1cfbc76d916903c3541b81095de3a016f16386e7bf9",
+            "kern-ui-host": "467576d239e49b7d0b4255f334b1136c612ab77b0840f27c5bf0af27d2604231",
+            "kern-launch": "58393d16fdc4cf9a46169f10c6b9fd2b63d8638f4e6e0885f825c2a8fc3241b8",
+            "im2480": "e87b038ec931dacb177f4684be1ac84e703b1632827a0e17eebeae1dfb570285",
+            "kern-processor": "073fb597212246265b9c5838c05635fd260ee7f57491baddeba4a51b51ea64e7",
+            "kern-recorder": "f66dfe9cd62e6fd04aa5d07cbfc896f88c46bf5628e89b0d7e95bba9389d8b0d"
+          }
+        },
+        "legacy_core_sha256": "1ac3beead363e88265190ff9d57058c4df134c114217d4f35c48207e5dc41672",
+        "hardware_ports_used": false,
+        "working_profile_modified": false,
+        "not_checked": [
+          "Active-profile migration/copy",
+          "Actual COM",
+          "Weak hardware/GPU/endurance/macOS/power loss",
+          "Automatic coordinated live copy/drain"
+        ]
+      }
+    },
+    {
+      "name": "core",
+      "command": [
+        "python",
+        "tools/validate_core.py"
+      ],
+      "seconds": 10.0,
+      "log": "target/qa/release-20261027-224225/core.log",
+      "passed": true,
+      "report": "target/qa/core-20261027-224254-7972/report.json",
+      "report_sha256": "c067127c97430b87c4aab3ddde442e9921b0ecd9e50c2fb5f97b3e41f80c0063",
+      "evidence": {
+        "platform": "Windows-11-10.0.22631-SP0",
+        "core_version": "0.1.0",
+        "rust_source_sha256": "6fc367ace51951acb9da305e235099a29d789e8e02fa736b5f92cc3c3eba1184",
+        "checks": [
+          "two_source_processes",
+          "stable_slots",
+          "typed_uint64",
+          "deduplication",
+          "sequence_conflict",
+          "invalid_batch",
+          "staleness_without_inputs",
+          "settings_revision",
+          "frame_bound",
+          "exclusive_profile",
+          "independent_crc_reader",
+          "restart_recovered_quality",
+          "forced_core_death",
+          "crc_corruption_refusal",
+          "recovery_copy_preserves_original",
+          "truncated_tail_preserves_original",
+          "recovery_boundary_restart",
+          "disk_failure_status_responsive"
+        ],
+        "deterministic_batches": 27,
+        "deterministic_samples": 459,
+        "idle": {
+          "seconds": 5.0,
+          "one_cpu_percent": 0.0,
+          "working_set_bytes": 4952064,
+          "private_bytes": 1028096
+        },
+        "release_bytes": {
+          "kern-core": 5421056,
+          "kern-demo": 973824
+        },
+        "not_checked": [
+          "Windows10_hardware",
+          "24_to_72_hours",
+          "GPU_counters",
+          "sync_failure_after_partial_write",
+          "power_loss_storage_firmware",
+          "interpreter",
+          "shell"
+        ]
+      }
+    },
+    {
+      "name": "desktop",
+      "command": [
+        "python",
+        "tools/validate_desktop.py"
+      ],
+      "seconds": 46.4,
+      "log": "target/qa/release-20261027-224225/desktop.log",
+      "passed": true,
+      "report": "target/qa/desktop-20261027-224304-5068/report.json",
+      "report_sha256": "5ba95074127acce3e46d5df1cf91e8faf02001ea1b50853113bcc882a3979b2a",
+      "evidence": {
+        "schema": 1,
+        "rust_source_sha256": "456636330de3fe234dcaa93cf7b641e89b321b4c991028f5ad93507eca44cf2a",
+        "ui_confirmation_over_hang_timeout": true,
+        "checks": [
+          "native_shell_connected",
+          "native_tray_registered_and_storage_sizes_visible",
+          "discovery_does_not_execute",
+          "gui_settings_durable",
+          "stale_settings_revision_rejected",
+          "required_shell_cannot_be_disabled",
+          "gui_starts_synthetic_package",
+          "confirmed_raw_changes_cached_icon_frames_without_gdi_growth",
+          "tray_context_menu_shows_components_and_keeps_heartbeat_over_watchdog_timeout",
+          "taskbar_restart_notification_recreates_owned_icon",
+          "cooperative_stop_closes_source",
+          "package_restarts_with_new_source_session",
+          "shell_crash_restarts_without_stopping_raw",
+          "hung_ui_thread_restarts_while_recording_continues",
+          "normal_window_close_hides_to_tray_and_keeps_shell_and_recording_alive",
+          "tray_selection_reopens_same_shell",
+          "restart_budget_enters_safe_mode_without_losing_acquisition",
+          "independent_journal_count_matches_live_after_ui_failures"
+        ],
+        "tray_cached_frames_observed": 3,
+        "gui_resources_before_after": [
+          [
+            44,
+            40
+          ],
+          [
+            44,
+            40
+          ]
+        ],
+        "raw_batches": 308,
+        "raw_samples": 1848,
+        "binaries": {
+          "kern-core.exe": {
+            "bytes": 5421056,
+            "sha256": "dd2189b7c17476209dbbdd39c6bf9cdc9359334b11358c394d4919cdc645df96"
+          },
+          "kern-shell.exe": {
+            "bytes": 1232896,
+            "sha256": "9479955938942d0b10bca1cfbc76d916903c3541b81095de3a016f16386e7bf9"
+          }
+        },
+        "platform": "Windows 11; automated native UI, synthetic profile only",
+        "limits": [
+          "No Windows 10/weak-hardware/long-duration acceptance",
+          "Native plugins are trusted local processes, not a sandbox",
+          "Synthetic source only; physical devices, consumer file-fsync telemetry and weak-machine resources not accepted"
+        ]
+      }
+    },
+    {
+      "name": "charts_transport",
+      "command": [
+        "python",
+        "tools/validate_charts_transport.py"
+      ],
+      "seconds": 3.23,
+      "log": "target/qa/release-20261027-224225/charts_transport.log",
+      "passed": true,
+      "report": "target/qa/charts-transport-20261027-224350/report.json",
+      "report_sha256": "e988cfe5526d9673ee0f482b391217ea8d46be84e3b08a40b0194878a9361235",
+      "evidence": {
+        "passed": true,
+        "date": "2026-10-27T18:43:54.037285+00:00",
+        "binary_sha256": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+        "source_sha256": "98c2ac1ee75d910cef48fc24055c62a53482fd13b0204e8d2aee00c27e4337ef",
+        "tests": [
+          "delayed fragmented headers",
+          "32 fragmented requests / four workers",
+          "fragmented malformed body; UTF-8 error",
+          "unauthenticated API rejected",
+          "incomplete request timeout; host remains usable",
+          "cooperative shutdown"
+        ]
+      }
+    },
+    {
+      "name": "prototype",
+      "command": [
+        "python",
+        "tools/validate_prototype.py"
+      ],
+      "seconds": 6.17,
+      "log": "target/qa/release-20261027-224225/prototype.log",
+      "passed": true,
+      "report": "target/qa/prototype-20261027-224354/report.json",
+      "report_sha256": "173da486450fbba6324339957bcc43b97847f57c8ff69f008f0a8fa0865bce05",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "tests": [
+          "raw -> historical map -> independently verified 0/0.5/1; duplicate input",
+          "backlog uses historical revision; activation boundary; stale map/tampered result rejected",
+          "uPlot bridge history; no key/cross-origin rejection; screen stop leaves ingestion",
+          "independent CSV/backup CRC readers; consumer restart without duplicate rows",
+          "forced core termination preserves confirmed prefix; recovered values are not fresh",
+          "restore into empty profile solely from backup; exact independent event comparison"
+        ],
+        "live": null,
+        "events": 23,
+        "csv_rows": 6,
+        "backup_events": 21,
+        "database_bytes": 557056,
+        "not_checked": [
+          "Physical modules",
+          "Windows10",
+          "Low-end hardware",
+          "GPU",
+          "Power loss",
+          "24-72h endurance"
+        ]
+      }
+    },
+    {
+      "name": "hourly_backup",
+      "command": [
+        "python",
+        "tools/validate_hourly_backup.py"
+      ],
+      "seconds": 19.3,
+      "log": "target/qa/release-20261027-224225/hourly_backup.log",
+      "passed": true,
+      "report": "target/qa/hourly-backup-20261027-224400/report.json",
+      "report_sha256": "18b81ce97dcdde615b4827d2f094c826db507c66eee7391833d1d26124e5acba",
+      "evidence": {
+        "passed": true,
+        "checks": [
+          "Fresh default hourly-v2/balanced; continuous raw, sparse snapshots, hot calibration rotation, forced writer restart and tail catch-up",
+          "Real browser: hourly/legacy selector, balanced default, Cancel keeps format, 1280x720 footer and no page errors",
+          "Header has active map/new revision and named reason; full snapshots limited to 10-second buckets; intermediate result recipes retained",
+          "Whole collection restores every original raw/control/result event exactly; independent core dump equals canonical live history",
+          "Calibration file alone restores from its validated state/map baseline and keeps exact original event numbers",
+          "Restored baseline replays on boot; paged baseline API lets backup resume on the restored interval",
+          "A missing middle file or required active tail fails closed; incomplete import marker remains"
+        ],
+        "files": 3,
+        "snapshots": 3,
+        "recipes": 127,
+        "events": 268,
+        "archive_bytes": 7147,
+        "weak_machine_or_month_size_acceptance": false,
+        "hardware_ports_used": false
+      }
+    },
+    {
+      "name": "segmented_history",
+      "command": [
+        "python",
+        "tools/validate_segmented_history.py"
+      ],
+      "seconds": 28.91,
+      "log": "target/qa/release-20261027-224225/segmented_history.log",
+      "passed": true,
+      "report": "target/qa/segmented-history-20261027-224419/report.json",
+      "report_sha256": "1995720b02ba552f82200771287300c3450152cf68efc4cdf88255a8f211a12d",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "stage": "A01",
+        "date": "2026-10-27T22:44:48+04:00",
+        "checks": [
+          "Tiny persisted limit rotates repeatedly with interpreter and writers behind; acknowledged input continues",
+          "Interpreter, backup and CSV catch up across segment boundaries; Python CRC/input/formula oracle agrees with every saved event",
+          "Forced core termination during rotating ingestion preserves every acknowledged input; restart accepts a new source session; sealed files remain byte-identical",
+          "CSV commit CRCs have no duplicate rows; offline full check/dump and restore beyond one segment exactly match the independent JSONL reader",
+          "Missing referenced segment and corrupted manifest fail closed without replacing the source"
+        ],
+        "segments": 275,
+        "restored_segments": 274,
+        "acknowledged_batches": 132,
+        "backup_events": 274,
+        "csv_rows": 132,
+        "source_sha256": "585d966c3798977516cc0e7c30c96fc9501795f585ec3262a9147656bc50d94d",
+        "source_scope": [
+          "crates/core/src/desktop.rs",
+          "crates/core/src/main.rs",
+          "crates/core/src/server.rs",
+          "crates/engine/src/calibration.rs",
+          "crates/engine/src/journal.rs",
+          "crates/engine/src/journal_tests.rs",
+          "crates/engine/src/lib.rs",
+          "crates/engine/src/processing.rs",
+          "crates/engine/src/state.rs",
+          "crates/engine/src/storage/segments.rs",
+          "crates/engine/src/storage.rs",
+          "crates/shell/Cargo.toml",
+          "crates/shell/src/health.rs"
+        ],
+        "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+        "binary_sha256": {
+          "kern-core": "dd2189b7c17476209dbbdd39c6bf9cdc9359334b11358c394d4919cdc645df96",
+          "kern-processor": "073fb597212246265b9c5838c05635fd260ee7f57491baddeba4a51b51ea64e7",
+          "kern-recorder": "f66dfe9cd62e6fd04aa5d07cbfc896f88c46bf5628e89b0d7e95bba9389d8b0d",
+          "kern-shell": "9479955938942d0b10bca1cfbc76d916903c3541b81095de3a016f16386e7bf9"
+        },
+        "not_checked": [
+          "Production profile/dist/COM",
+          "Physical power loss",
+          "Weak hardware/endurance",
+          "Automatic retention/deletion"
+        ]
+      }
+    },
+    {
+      "name": "parameter_settings",
+      "command": [
+        "python",
+        "tools/validate_parameter_settings.py"
+      ],
+      "seconds": 14.52,
+      "log": "target/qa/release-20261027-224225/parameter_settings.log",
+      "passed": true,
+      "report": "target/qa/parameter-settings-20261027-224448/report.json",
+      "report_sha256": "36131503a168db3333cbce5482b82e5d9423d2e983b72187bebca6e3f021d2a0",
+      "evidence": {
+        "passed": true,
+        "date": "2026-10-27T18:45:02.822843+00:00",
+        "binary_sha256": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+        "browser": {
+          "passed": true,
+          "tile_rendering": {
+            "colors": 7,
+            "overlap": 168,
+            "opaque": true,
+            "hundred_draws_ms": 5.100000023841858,
+            "cached_gradients_during_scroll": 7,
+            "resize_rebuilds_cache": true,
+            "dash_css_pixels": [
+              5,
+              5
+            ],
+            "adjacent_track_pixel_contrasts": [
+              9,
+              14,
+              13,
+              15,
+              10
+            ]
+          },
+          "tests": [
+            "one contextual settings entry opens charts",
+            "three sliders preview and cancel without saving",
+            "profile preferences save and survive page reload",
+            "appearance API authentication and invalid bounds",
+            "concurrent preference update refuses stale overwrite and preserves draft",
+            "1280x720 settings controls fit",
+            "defaults persist without changing core calibration",
+            "stable pseudorandom tile gradients, visible adjacent-track contrast, dashed grid and cached resize/scroll rendering",
+            "reversed wheel direction",
+            "switching tabs during return to live clears history anchor",
+            "multiple intermediate scroll positions; settled target; bounded plot requests",
+            "parameter selection and separate calibration window",
+            "calibration zoom in/out changes both axes reversibly",
+            "calibration background pan preserves points, draft and core map",
+            "grid strokes and equal-valued ticks follow both pan axes",
+            "fit and signal-unit changes reset viewport",
+            "pointer cancellation releases calibration pan",
+            "voltage/raw view roundtrip without changing points",
+            "duplicate signal rejected",
+            "draft then save/activate",
+            "voltage points reopen correctly",
+            "1280x720 modal controls fit",
+            "point export/import with unit validation",
+            "coefficient edits isolated by cancel",
+            "external map revision preserves open editor; cancel reloads it",
+            "counter/frequency units preserved",
+            "parameter metadata edit and undo",
+            "no browser errors"
+          ],
+          "scroll_positions": 8
+        },
+        "previous_chart_interactions": {
+          "passed": true,
+          "columns": 6,
+          "initialPoints": 14,
+          "tests": [
+            "uPlot vertical tracks",
+            "single click inert",
+            "double click flag add/remove",
+            "outline cursor markers",
+            "right click add curve",
+            "30s/5min history",
+            "three parameter-panel modes",
+            "edit/save/activate calibration",
+            "no browser page errors"
+          ]
+        },
+        "independent_checks": [
+          "voltage points persisted as exact raw codes",
+          "interpreter result checked against independent formula",
+          "continuous synthetic ingestion; no COM access"
+        ]
+      }
+    },
+    {
+      "name": "parameter_presets",
+      "command": [
+        "python",
+        "tools/validate_parameter_presets.py"
+      ],
+      "seconds": 14.73,
+      "log": "target/qa/release-20261027-224225/parameter_presets.log",
+      "passed": true,
+      "report": "target/qa/parameter-presets-20261027-224503/report.json",
+      "report_sha256": "4e6c74bf4e4cdb7be20e3c2da172ad8965818bae99ec8ba2e7891c5777a2b3fc",
+      "evidence": {
+        "passed": true,
+        "date": "2026-10-27T18:45:17.686090+00:00",
+        "checks": [
+          "browser preset/catalog/provider workflows on continuously ingesting native pipeline",
+          "independent 100-80=20 t, 60*2*.9/60=1.8 l/s, tank interpolation=10 m3, moving depth approximately 3600 m/h",
+          "interpreter restart restores committed window and catches ongoing raw backlog without new warmup",
+          "invalid map rejected atomically without replacing active revision",
+          "preset/catalog API requires presentation key",
+          "custom preset versions survive presentation-host restart while raw intake continues",
+          "independent CSV CRC reader confirms calculated load, flow and tank-volume rows",
+          "independent backup CRC/event equality and exact graph context/window restored without original database"
+        ],
+        "browser": {
+          "passed": true,
+          "checks": [
+            "inline available/used lists preview dependencies without changing the draft; contextual interpreter settings",
+            "both thematic lists collapse and expand without removing definitions",
+            "full preset content/counts and explicit replacement; 1280x720 controls fit",
+            "used definitions disappear from available; dependency removal blocked; remove and undo restore both lists",
+            "removing and re-adding a configured sensor preserves its calibration; undo restores original order",
+            "add-missing preserves original calibration; operator inputs drive native load calculation and readiness survives omitted enabled=true",
+            "new sensor starts without fabricated calibration; calibration and pump settings produce 1.8 l/s",
+            "individual tank table produces calibrated volume",
+            "rate editor exposes explicit history window",
+            "save-as is portable by default, leaves active map unchanged and creates immutable named versions",
+            "custom presets export/import, validate and explicitly store in selection list",
+            "empty search cannot apply stale selection",
+            "more than 32 parameters activate as one checked version without overwriting existing settings",
+            "compact two-pane workspace: 14px text, rows <=26px and both lists visible at 1280x720",
+            "no browser errors"
+          ],
+          "density": {
+            "row_height": 25,
+            "font": 14,
+            "visible_rows": 16,
+            "header_values_fit": true,
+            "available_visible": true
+          }
+        },
+        "catalog_parameters": 81,
+        "builtin_presets": 7,
+        "rate_observation": 3569.7478990798368,
+        "binaries": {
+          "kern-core.exe": "dd2189b7c17476209dbbdd39c6bf9cdc9359334b11358c394d4919cdc645df96",
+          "kern-processor.exe": "073fb597212246265b9c5838c05635fd260ee7f57491baddeba4a51b51ea64e7",
+          "kern-charts.exe": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+          "kern-recorder.exe": "f66dfe9cd62e6fd04aa5d07cbfc896f88c46bf5628e89b0d7e95bba9389d8b0d"
+        },
+        "not_checked": [
+          "Physical depth/load model",
+          "Low-end resources",
+          "Power loss",
+          "24-72h",
+          "macOS",
+          "Windows10"
+        ]
+      }
+    },
+    {
+      "name": "backup_settings",
+      "command": [
+        "python",
+        "tools/validate_backup_settings.py"
+      ],
+      "seconds": 10.25,
+      "log": "target/qa/release-20261027-224225/backup_settings.log",
+      "passed": true,
+      "report": "target/qa/backup-settings-20261027-224517/report.json",
+      "report_sha256": "84c77080f1f8650d7c204fd09f8a590c8796ecdcc540cfb83d4890efaa5b9a5f",
+      "evidence": {
+        "passed": true,
+        "checks": [
+          "Four profiles apply without stopping intake; destinations catch up; previous file unchanged",
+          "Uncompressed/compressed transitions in the same folder catch up without lock contention",
+          "Level change appends same archive; restart no duplicate; stale/bad settings rejected; unavailable target preserves prior writer",
+          "Browser: four profiles, Save/Cancel/reload/stale conflict, picker result/cancel, active path and 1280x720 layout",
+          "Native filesystem folder picker choose/cancel; separate helper process",
+          "Authenticated picker single-instance; intake advances while dialog open; host stop cancels its helper",
+          "Legacy and three compressed destinations restore every event exactly to independent new redb profiles",
+          "Torn final block reports excluded tail; complete CRC damage refuses successful restore"
+        ],
+        "browser": {
+          "checks": [
+            "Browser: four profiles, Save/Cancel/reload/stale conflict, picker result/cancel, active path and 1280x720 layout"
+          ],
+          "page_errors": []
+        },
+        "hardware_ports_used": false,
+        "weak_hardware_benchmark": false
+      }
+    },
+    {
+      "name": "ui_health",
+      "command": [
+        "python",
+        "tools/validate_ui_health.py"
+      ],
+      "seconds": 13.38,
+      "log": "target/qa/release-20261027-224225/ui_health.log",
+      "passed": true,
+      "report": "target/qa/ui-health-20261027-224528/report.json",
+      "report_sha256": "dc6ed4488a748e0d03747a39a2537497ed60d1d22ebfd090ce6de045b0e0b99c",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "date": "2026-10-27T22:45:41+04:00",
+        "stage": "U0",
+        "browser": {
+          "passed": true,
+          "checks": [
+            "Reachable core with quota fault shows a persistent recording error on every workspace; notices cannot clear it",
+            "Disk failure remains visible inside settings after a successful independent appearance save; 1280x720 footer fits",
+            "Rejected calibration save preserves the draft and recording fault",
+            "Loss of connection keeps the last disk fault; only a new successful clean status clears it",
+            "Display request errors do not fake lost core connectivity; pending/waiting/processing lag remain distinct",
+            "Error text is inert; a hung status expires using a separate monotonic deadline and recovers"
+          ],
+          "page_errors": []
+        },
+        "continuous_raw_batches": 112,
+        "source_sha256": "338af57b878a84a51208bf11dbc2e4bfe7b4d3cea1ee7eea494af990b7b66016",
+        "source_scope": [
+          "crates/charts/src/main.rs",
+          "crates/charts/web/app-workspace.js",
+          "crates/charts/web/chart-renderer.js",
+          "crates/charts/web/chart-settings.js",
+          "crates/charts/web/chart.css",
+          "crates/ui-host/src/backup_settings.rs",
+          "crates/ui-host/src/chart_annotations.rs",
+          "crates/ui-host/src/im2480_web.rs",
+          "crates/ui-host/src/lib.rs",
+          "crates/ui-host/src/main.rs",
+          "crates/ui-host/src/native_files.rs",
+          "crates/ui-host/src/parameter_library.rs",
+          "crates/ui-host/src/presentation_settings.rs",
+          "crates/ui-host/src/profile_files.rs",
+          "crates/ui-host/src/storage_inventory.rs",
+          "crates/ui-host/web/app-files.js",
+          "crates/ui-host/web/app-health.js",
+          "crates/ui-host/web/app-settings.js",
+          "crates/ui-host/web/app.css",
+          "crates/ui-host/web/app.js",
+          "crates/ui-host/web/im2480.js",
+          "crates/ui-host/web/index.html",
+          "crates/ui-host/web/parameter-catalog.js",
+          "crates/ui-host/web/parameter-library.js",
+          "crates/ui-host/web/parameter-settings.js",
+          "crates/ui-host/web/ui-registry.js"
+        ],
+        "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+        "binary_sha256": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+        "fault_method": "Browser API fault injection plus real isolated settings writes; synthetic intake continues",
+        "not_checked": [
+          "Production profile modification or restart",
+          "Real disk failure/power loss",
+          "Remaining UI stages after U0",
+          "Weak hardware/GPU/endurance"
+        ]
+      }
+    },
+    {
+      "name": "settings_forms",
+      "command": [
+        "python",
+        "tools/validate_settings_forms.py"
+      ],
+      "seconds": 55.04,
+      "log": "target/qa/release-20261027-224225/settings_forms.log",
+      "passed": true,
+      "report": "target/qa/settings-forms-20261027-224541/report.json",
+      "report_sha256": "e02e3a842cde4a9bfa2a9dfb2a96fca53e6925e894dc16427ba2265c8457c1d5",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "date": "2026-10-27T22:46:36+04:00",
+        "stage": "U1",
+        "browser": {
+          "passed": true,
+          "checks": [
+            "Dirty section switch offers save/discard/stay; discard rolls back preview without a disk write",
+            "Save affects only the selected owner; navigation saves that owner before switching",
+            "Close, Escape, contextual entry, external tab and programmatic links preserve drafts; explicit Cancel restores saved values",
+            "Two-window conflict never overwrites another save; reload requires explicit draft discard",
+            "A lost successful response is verified by GET without a second POST; a failed save preserves the draft and blocks departure",
+            "Backup polling preserves edits; saved/applied/error/unknown/stopped states remain distinct",
+            "An old in-flight backup GET cannot replace a newly saved revision or applied status",
+            "Saved appearance survives reload; current-section form fits at 1280x720",
+            "Late initial GET does not roll back a newer save; double-click issues one POST",
+            "Invalid appearance load does not block backup settings or overwrite a damaged/unsupported document with defaults"
+          ],
+          "page_errors": []
+        },
+        "continuous_raw_batches": 448,
+        "source_sha256": "338af57b878a84a51208bf11dbc2e4bfe7b4d3cea1ee7eea494af990b7b66016",
+        "source_scope": [
+          "crates/charts/src/main.rs",
+          "crates/charts/web/app-workspace.js",
+          "crates/charts/web/chart-renderer.js",
+          "crates/charts/web/chart-settings.js",
+          "crates/charts/web/chart.css",
+          "crates/ui-host/src/backup_settings.rs",
+          "crates/ui-host/src/chart_annotations.rs",
+          "crates/ui-host/src/im2480_web.rs",
+          "crates/ui-host/src/lib.rs",
+          "crates/ui-host/src/main.rs",
+          "crates/ui-host/src/native_files.rs",
+          "crates/ui-host/src/parameter_library.rs",
+          "crates/ui-host/src/presentation_settings.rs",
+          "crates/ui-host/src/profile_files.rs",
+          "crates/ui-host/src/storage_inventory.rs",
+          "crates/ui-host/web/app-files.js",
+          "crates/ui-host/web/app-health.js",
+          "crates/ui-host/web/app-settings.js",
+          "crates/ui-host/web/app.css",
+          "crates/ui-host/web/app.js",
+          "crates/ui-host/web/im2480.js",
+          "crates/ui-host/web/index.html",
+          "crates/ui-host/web/parameter-catalog.js",
+          "crates/ui-host/web/parameter-library.js",
+          "crates/ui-host/web/parameter-settings.js",
+          "crates/ui-host/web/ui-registry.js"
+        ],
+        "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+        "binary_sha256": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+        "fault_method": "Browser API fault injection plus real isolated settings writes; synthetic intake continues",
+        "not_checked": [
+          "Production profile modification or restart",
+          "Real disk failure/power loss",
+          "Remaining UI stages after U1",
+          "Weak hardware/GPU/endurance"
+        ]
+      }
+    },
+    {
+      "name": "chart_workspace",
+      "command": [
+        "python",
+        "tools/validate_chart_workspace.py"
+      ],
+      "seconds": 18.3,
+      "log": "target/qa/release-20261027-224225/chart_workspace.log",
+      "passed": true,
+      "report": "target/qa/chart-workspace-20261027-224636/report.json",
+      "report_sha256": "a13e6455b1650959901180e802b9c83ab44b2a4b96aae07ae24cd988e8cfac43",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "stage": "U2",
+        "date": "2026-10-27T22:46:54+04:00",
+        "phases": [
+          {
+            "passed": true,
+            "phase": "prepare",
+            "checks": [
+              "v1 gradients survive v2 migration; track composition/order/widths and display options are durably saved",
+              "A flag is verified against committed plot data and saved outside browser storage"
+            ],
+            "page_errors": []
+          },
+          {
+            "passed": true,
+            "phase": "host-restart",
+            "checks": [
+              "Workspace and flags survive host-restart in a fresh browser context; scrolling starts in live mode",
+              "Temporarily missing parameters retain their position and widths without replacing the workspace",
+              "Workspace autosave and U1 appearance draft/save use independent revisions in the same file",
+              "Two-window autosave conflicts retain the local draft and require an explicit reload or overwrite",
+              "Failed workspace writes remain visible and retry without losing the selected view",
+              "A lost workspace POST response is reconciled by GET without a duplicate write",
+              "An explicitly empty layout survives reload without silently adding six default tracks",
+              "Failed flag writes stay visible without optimistic saved flags; deletion/addition is durable and forged anchors are rejected"
+            ],
+            "page_errors": []
+          },
+          {
+            "passed": true,
+            "phase": "core-restart",
+            "checks": [
+              "Workspace and flags survive core-restart in a fresh browser context; scrolling starts in live mode",
+              "Malformed localStorage cannot prevent startup; explicit legacy import verifies anchors and preserves the original browser data",
+              "New persistence endpoints require the presentation key"
+            ],
+            "page_errors": []
+          }
+        ],
+        "host_restart_raw_batches": 117,
+        "binary_sha256": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+        "source_sha256": "338af57b878a84a51208bf11dbc2e4bfe7b4d3cea1ee7eea494af990b7b66016",
+        "source_scope": [
+          "crates/charts/src/main.rs",
+          "crates/charts/web/app-workspace.js",
+          "crates/charts/web/chart-renderer.js",
+          "crates/charts/web/chart-settings.js",
+          "crates/charts/web/chart.css",
+          "crates/ui-host/src/backup_settings.rs",
+          "crates/ui-host/src/chart_annotations.rs",
+          "crates/ui-host/src/im2480_web.rs",
+          "crates/ui-host/src/lib.rs",
+          "crates/ui-host/src/main.rs",
+          "crates/ui-host/src/native_files.rs",
+          "crates/ui-host/src/parameter_library.rs",
+          "crates/ui-host/src/presentation_settings.rs",
+          "crates/ui-host/src/profile_files.rs",
+          "crates/ui-host/src/storage_inventory.rs",
+          "crates/ui-host/web/app-files.js",
+          "crates/ui-host/web/app-health.js",
+          "crates/ui-host/web/app-settings.js",
+          "crates/ui-host/web/app.css",
+          "crates/ui-host/web/app.js",
+          "crates/ui-host/web/im2480.js",
+          "crates/ui-host/web/index.html",
+          "crates/ui-host/web/parameter-catalog.js",
+          "crates/ui-host/web/parameter-library.js",
+          "crates/ui-host/web/parameter-settings.js",
+          "crates/ui-host/web/ui-registry.js"
+        ],
+        "source_hash_method": "Sorted listed paths, UTF-8 path + NUL + file bytes normalized CRLF to LF",
+        "not_checked": [
+          "Production profile/COM/dist",
+          "Power loss",
+          "Weak hardware/GPU/endurance",
+          "U3-U7/A01"
+        ]
+      }
+    },
+    {
+      "name": "ui_registry",
+      "command": [
+        "python",
+        "tools/validate_ui_registry.py"
+      ],
+      "seconds": 13.64,
+      "log": "target/qa/release-20261027-224225/ui_registry.log",
+      "passed": true,
+      "report": "target/qa/ui-registry-20261027-224654/report.json",
+      "report_sha256": "48b82bfb4243ea84dcce63d703d1778c46aa754c1c110cc1048965e0654b9d2e",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "date": "2026-10-27T22:47:08+04:00",
+        "stage": "U3",
+        "browser": {
+          "passed": true,
+          "checks": [
+            "One registry supplies installed screens, settings and contextual menu; absent IM2480 has no tab",
+            "Backup, CSV and required shell have their own screens/settings; navigation never starts or stops a process",
+            "Installing a known module adds both entries; stopped/failed processes keep diagnostics and require an explicit control action",
+            "A failed IM screen is contained and explicitly recoverable; inactive screens stop their polling/rendering",
+            "Renderer and settings faults remain within their module; neighboring screens/forms and raw ingestion continue",
+            "Package removal never drops an open settings draft; reappearance permits saving the same draft with U1 guards",
+            "Unknown plugin metadata gets a text-only diagnostics adapter; malformed catalog retains the last known registry and never loads external UI code",
+            "Repeated activation has bounded timers; dispose releases the renderer without deleting saved workspace; controls fit at 1280x720",
+            "Initial catalog failure is reported as unknown, without fake installed/running states or process controls"
+          ],
+          "page_errors": [],
+          "process_controls": [
+            {
+              "id": "im2480",
+              "action": "start"
+            }
+          ],
+          "hardware_ports_used": false
+        },
+        "continuous_raw_batches": 114,
+        "source_sha256": "338af57b878a84a51208bf11dbc2e4bfe7b4d3cea1ee7eea494af990b7b66016",
+        "source_scope": [
+          "crates/charts/src/main.rs",
+          "crates/charts/web/app-workspace.js",
+          "crates/charts/web/chart-renderer.js",
+          "crates/charts/web/chart-settings.js",
+          "crates/charts/web/chart.css",
+          "crates/ui-host/src/backup_settings.rs",
+          "crates/ui-host/src/chart_annotations.rs",
+          "crates/ui-host/src/im2480_web.rs",
+          "crates/ui-host/src/lib.rs",
+          "crates/ui-host/src/main.rs",
+          "crates/ui-host/src/native_files.rs",
+          "crates/ui-host/src/parameter_library.rs",
+          "crates/ui-host/src/presentation_settings.rs",
+          "crates/ui-host/src/profile_files.rs",
+          "crates/ui-host/src/storage_inventory.rs",
+          "crates/ui-host/web/app-files.js",
+          "crates/ui-host/web/app-health.js",
+          "crates/ui-host/web/app-settings.js",
+          "crates/ui-host/web/app.css",
+          "crates/ui-host/web/app.js",
+          "crates/ui-host/web/im2480.js",
+          "crates/ui-host/web/index.html",
+          "crates/ui-host/web/parameter-catalog.js",
+          "crates/ui-host/web/parameter-library.js",
+          "crates/ui-host/web/parameter-settings.js",
+          "crates/ui-host/web/ui-registry.js"
+        ],
+        "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+        "binary_sha256": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+        "fault_method": "Browser API fault injection plus real isolated settings writes; synthetic intake continues",
+        "not_checked": [
+          "Production profile modification or restart",
+          "Real disk failure/power loss",
+          "Remaining UI stages after U3",
+          "Weak hardware/GPU/endurance"
+        ]
+      }
+    },
+    {
+      "name": "file_inventory",
+      "command": [
+        "python",
+        "tools/validate_file_inventory.py"
+      ],
+      "seconds": 13.27,
+      "log": "target/qa/release-20261027-224225/file_inventory.log",
+      "passed": true,
+      "report": "target/qa/file-inventory-20261027-224708/report.json",
+      "report_sha256": "1b3c888df4bcb572366b6621b17da5e3989e1a126a98b775d62d9b895c2e9633",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "date": "2026-10-27T22:47:21+04:00",
+        "stage": "U4",
+        "browser": {
+          "passed": true,
+          "checks": [
+            "Real primary manifest/active paths, backup pair byte arithmetic and CSV acknowledgments; live sizes are timestamped estimates, exact stationary sums have a separate Rust oracle",
+            "Repeated requests reuse one cached snapshot; profile files are allowlisted metadata, without endpoint tokens or a recursive profile total",
+            "The system screen and writer tabs use the same rows; the single contextual settings menu remains; file actions send IDs only (Explorer launch mocked)",
+            "Real HTTP bridge rejects unauthenticated requests, arbitrary paths/actions, unknown IDs and missing artifacts without creating them",
+            "Native helper validates spaces, shell punctuation, missing Unicode path/volume and junction rejection; no non-ASCII filename is created",
+            "Real authenticated bridge handed a QA folder and CSV selection to Win32 Explorer successfully; visual selection was not inspected",
+            "A real backup destination/compression change appears from saved settings and the writer independently; new external identity folder remains revealable",
+            "Stale/error writer reports, partial scans, missing tail, unavailable volume, escaped paths and action races stay explicit in the UI (API fault injection)"
+          ],
+          "page_errors": [],
+          "runtime_assets": {
+            "app-files.js": "e408e88cbaee8a14cadfd2ae0c9608205161d993afcc33de3cb9707b97ed7c18",
+            "ui-registry.js": "0c12502aaa1226e9a30b151bec7fd2aef6376593a0c817b823382a84ffceb7b2",
+            "app-settings.js": "b87fafe5c5be38d264c20e4c39bc8404be4ad8e4b79245f23878c190062da228",
+            "app.js": "3b624d1ce3a12b0664e94745dbef71f570fc55ab69da54e0eb8fbefb25cab524",
+            "app.css": "b3c3d36b479571a28b1ca102b72296dcc871f08d0a94efeaed584563fadea8fa",
+            "index.html": "2427b57434ceadf16b3a3153c0ece4e63c18b223d6069deae9370dc2b0707113"
+          },
+          "hardware_ports_used": false,
+          "native_explorer_launched": true
+        },
+        "continuous_raw_batches": 109,
+        "source_sha256": "934bba43800aa59ea3864db103e38868b9b5a182644c8825d8e8cdb9c1e9a97f",
+        "source_scope": [
+          "crates/charts/src/main.rs",
+          "crates/charts/web/app-workspace.js",
+          "crates/charts/web/chart-renderer.js",
+          "crates/charts/web/chart-settings.js",
+          "crates/charts/web/chart.css",
+          "crates/engine/src/storage/segments.rs",
+          "crates/engine/src/storage.rs",
+          "crates/recorder/src/main.rs",
+          "crates/shell/src/native.rs",
+          "crates/shell/src/storage_helper.rs",
+          "crates/ui-host/src/backup_settings.rs",
+          "crates/ui-host/src/chart_annotations.rs",
+          "crates/ui-host/src/im2480_web.rs",
+          "crates/ui-host/src/lib.rs",
+          "crates/ui-host/src/main.rs",
+          "crates/ui-host/src/native_files.rs",
+          "crates/ui-host/src/parameter_library.rs",
+          "crates/ui-host/src/presentation_settings.rs",
+          "crates/ui-host/src/profile_files.rs",
+          "crates/ui-host/src/storage_inventory.rs",
+          "crates/ui-host/web/app-files.js",
+          "crates/ui-host/web/app-health.js",
+          "crates/ui-host/web/app-settings.js",
+          "crates/ui-host/web/app.css",
+          "crates/ui-host/web/app.js",
+          "crates/ui-host/web/im2480.js",
+          "crates/ui-host/web/index.html",
+          "crates/ui-host/web/parameter-catalog.js",
+          "crates/ui-host/web/parameter-library.js",
+          "crates/ui-host/web/parameter-settings.js",
+          "crates/ui-host/web/ui-registry.js"
+        ],
+        "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+        "binary_sha256": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+        "fault_method": "Browser API fault injection plus real isolated settings writes; synthetic intake continues",
+        "not_checked": [
+          "Production profile modification or restart",
+          "Real disk failure/power loss",
+          "Remaining UI stages after U4",
+          "Weak hardware/GPU/endurance"
+        ],
+        "binaries": {
+          "kern-core": "dd2189b7c17476209dbbdd39c6bf9cdc9359334b11358c394d4919cdc645df96",
+          "kern-shell": "9479955938942d0b10bca1cfbc76d916903c3541b81095de3a016f16386e7bf9",
+          "kern-charts": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+          "kern-recorder": "f66dfe9cd62e6fd04aa5d07cbfc896f88c46bf5628e89b0d7e95bba9389d8b0d",
+          "kern-processor": "073fb597212246265b9c5838c05635fd260ee7f57491baddeba4a51b51ea64e7"
+        }
+      }
+    },
+    {
+      "name": "startup_profile",
+      "command": [
+        "python",
+        "tools/validate_startup_profile.py"
+      ],
+      "seconds": 26.52,
+      "log": "target/qa/release-20261027-224225/startup_profile.log",
+      "passed": true,
+      "report": "target/qa/startup-profile-20261027-224721/report.json",
+      "report_sha256": "6863c8a74152aeae12cd4fa8a76cc156c52eeaa4542dce60c92e031aa049aeba",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "date": "2026-10-27T22:47:48+04:00",
+        "stage": "U5",
+        "checks": [
+          "New desktop profile starts software only, preserves calibration revision zero and keeps IM2480/generic plugins stopped",
+          "Stopped IM2480 settings persist in two independent profile files; saving never launches the synthetic source or a COM port",
+          "Real browser saves/reloads guarded startup forms and stopped IM2480 settings without creating a calibration revision",
+          "Saving autostart does not change a running session; explicit stop survives rescan/launcher reopening, while a full core restart reapplies saved policy",
+          "Crashing synthetic plugin is limited to three launches in 60 seconds; safe mode does not overwrite desired autostart",
+          "Pre-U5 history imports prior startup once; legacy manifest config migrates before a synthetic source starts, remains archival after edits/restart and is never overwritten",
+          "Updated manifest without --config still finds the retained legacy config; repackaging preserves its bytes and excludes it from shipped resources",
+          "Missing initialized policy is not recreated; unknown startup schema is preserved, optional startup fails closed and core still durably accepts raw",
+          "Packaged launcher chooses an isolated LOCALAPPDATA profile from another cwd and never creates a portable profile or test calibration"
+        ],
+        "browser": {
+          "passed": true,
+          "checks": [
+            "Stopped settings save without acquisition/calibration edits; a Stop-with-draft handler uses non-replacing refresh (synthetic control boundary)",
+            "The U1 form adapter guards departure/cancel, persists startup separately from current process state, and keeps the mandatory shell enabled",
+            "Two windows cannot overwrite a newer startup revision; the losing window retains its draft",
+            "Lost POST reply is reconciled with GET without duplicate mutation; startup and source settings survive a fresh page"
+          ],
+          "page_errors": [],
+          "runtime_assets": {
+            "app-settings.js": "b87fafe5c5be38d264c20e4c39bc8404be4ad8e4b79245f23878c190062da228",
+            "im2480.js": "75b4b587cccad5e9394545af123a4cf40e48c00b649edf8d37a7bc35243601f0",
+            "ui-registry.js": "0c12502aaa1226e9a30b151bec7fd2aef6376593a0c817b823382a84ffceb7b2"
+          },
+          "hardware_ports_used": false
+        },
+        "hardware_ports_used": false,
+        "im2480_process": "Compiled synthetic probe; no device APIs",
+        "source_scope": [
+          "Cargo.lock",
+          "crates/charts/Cargo.toml",
+          "crates/charts/src/main.rs",
+          "crates/charts/web/app-workspace.js",
+          "crates/charts/web/chart-renderer.js",
+          "crates/charts/web/chart-settings.js",
+          "crates/charts/web/chart.css",
+          "crates/core/Cargo.toml",
+          "crates/core/src/desktop/required_ui.rs",
+          "crates/core/src/desktop.rs",
+          "crates/core/src/main.rs",
+          "crates/core/src/server.rs",
+          "crates/im2480/Cargo.toml",
+          "crates/im2480/src/control.rs",
+          "crates/im2480/src/lib.rs",
+          "crates/im2480/src/main.rs",
+          "crates/im2480/src/management.rs",
+          "crates/im2480/src/native_port.rs",
+          "crates/im2480/src/profile_config.rs",
+          "crates/im2480/src/tests.rs",
+          "crates/launch/Cargo.toml",
+          "crates/launch/src/main.rs",
+          "crates/plugins/Cargo.toml",
+          "crates/plugins/src/lib.rs",
+          "crates/plugins/src/startup.rs",
+          "crates/protocol/Cargo.toml",
+          "crates/protocol/src/lib.rs",
+          "crates/ui-host/Cargo.toml",
+          "crates/ui-host/src/backup_settings.rs",
+          "crates/ui-host/src/chart_annotations.rs",
+          "crates/ui-host/src/im2480_web.rs",
+          "crates/ui-host/src/lib.rs",
+          "crates/ui-host/src/main.rs",
+          "crates/ui-host/src/native_files.rs",
+          "crates/ui-host/src/parameter_library.rs",
+          "crates/ui-host/src/presentation_settings.rs",
+          "crates/ui-host/src/profile_files.rs",
+          "crates/ui-host/src/storage_inventory.rs",
+          "crates/ui-host/web/app-files.js",
+          "crates/ui-host/web/app-health.js",
+          "crates/ui-host/web/app-settings.js",
+          "crates/ui-host/web/app.css",
+          "crates/ui-host/web/app.js",
+          "crates/ui-host/web/im2480.js",
+          "crates/ui-host/web/index.html",
+          "crates/ui-host/web/parameter-catalog.js",
+          "crates/ui-host/web/parameter-library.js",
+          "crates/ui-host/web/parameter-settings.js",
+          "crates/ui-host/web/ui-registry.js",
+          "plugins/im2480/plugin.json",
+          "tools/package_prototype.py"
+        ],
+        "source_sha256": "2be95f11d5f77d3b861e3729bf6b950bce3371d78e0b3d7244d3552e81f06acf",
+        "binaries": {
+          "kern-core": "dd2189b7c17476209dbbdd39c6bf9cdc9359334b11358c394d4919cdc645df96",
+          "kern-shell": "9479955938942d0b10bca1cfbc76d916903c3541b81095de3a016f16386e7bf9",
+          "kern-launch": "58393d16fdc4cf9a46169f10c6b9fd2b63d8638f4e6e0885f825c2a8fc3241b8",
+          "kern-ui-host": "467576d239e49b7d0b4255f334b1136c612ab77b0840f27c5bf0af27d2604231",
+          "kern-charts": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+          "im2480": "e87b038ec931dacb177f4684be1ac84e703b1632827a0e17eebeae1dfb570285",
+          "kern-processor": "073fb597212246265b9c5838c05635fd260ee7f57491baddeba4a51b51ea64e7",
+          "kern-recorder": "f66dfe9cd62e6fd04aa5d07cbfc896f88c46bf5628e89b0d7e95bba9389d8b0d"
+        },
+        "not_checked": [
+          "Working profile/dist deployment",
+          "Actual COM/hardware",
+          "Power-loss durability",
+          "Weak hardware/endurance/macOS"
+        ]
+      }
+    },
+    {
+      "name": "ui_host",
+      "command": [
+        "python",
+        "tools/validate_ui_host.py"
+      ],
+      "seconds": 34.05,
+      "log": "target/qa/release-20261027-224225/ui_host.log",
+      "passed": true,
+      "report": "target/qa/ui-host-20261027-224748/report.json",
+      "report_sha256": "9f499b0e20aaf066b60292ab7049c8750561679082f43d7659dba3bc68cc60ac",
+      "evidence": {
+        "schema": 1,
+        "passed": true,
+        "stage": "U6",
+        "date": "2026-10-27T18:48:20+00:00",
+        "checks": [
+          "Packaged required host serves all screens; charts schema2 has no executable/PID; disable/removal/fault leave source, core, processor and writers running",
+          "Legacy schema1 charts validates as builtin renderer; no duplicate host starts; modified manifests require rescan before enable",
+          "Owned host crash and actual process suspension restart only the required host; raw keeps committing while its progress lease expires",
+          "Crash-loop budget latches safe mode; explicit retry recovers with charts still off and workspace/flags/settings intact; CSV and backup files grow",
+          "Headless serve commits raw with no UI; missing required-host executable fails within a bounded budget while native shell/core/raw remain available"
+        ],
+        "browser": {
+          "passed": true,
+          "checks": [
+            "Disabled renderer frees canvases and stops plot requests; common navigation, source/parameter/recording settings and required startup entries remain available",
+            "Enable restores saved workspace/flags; repeated toggles keep bounded timers; renderer exception is isolated and recoverable",
+            "Package removal releases renderer while preserving an open draft; restoring requires explicit enable and never overwrites saved preferences"
+          ],
+          "page_errors": [],
+          "runtime_assets": {
+            "app.js": "3b624d1ce3a12b0664e94745dbef71f570fc55ab69da54e0eb8fbefb25cab524",
+            "ui-registry.js": "0c12502aaa1226e9a30b151bec7fd2aef6376593a0c817b823382a84ffceb7b2",
+            "app-settings.js": "b87fafe5c5be38d264c20e4c39bc8404be4ad8e4b79245f23878c190062da228",
+            "chart-renderer.js": "aecf1ef10081b650fc39674bad22dac3ec53903c366b378d2c56985a7767ba23",
+            "chart-settings.js": "48a305f1a2dc51af7a373beb562eace345b4fce47058d26d73555336579acbdd",
+            "chart.css": "490d1fb4892b93f13cc00c45bd1c99d0b07a2a55edf84031cc20c6e667d5eae2"
+          },
+          "plot_requests": 10
+        },
+        "recovery_browser": {
+          "passed": true,
+          "checks": [
+            "Fresh browser after host recovery keeps charts disabled, saved settings/flags intact and other screens accessible"
+          ],
+          "page_errors": [],
+          "runtime_assets": {},
+          "plot_requests": 0
+        },
+        "continuous_raw_batches": 266,
+        "hardware_ports_used": false,
+        "source_sha256": "65027855dc46ddaf984c93757a4d0e42e98865f25aed1d844229104446b32ca4",
+        "source_scope": [
+          "Cargo.lock",
+          "crates/charts/Cargo.toml",
+          "crates/charts/src/main.rs",
+          "crates/charts/web/app-workspace.js",
+          "crates/charts/web/chart-renderer.js",
+          "crates/charts/web/chart-settings.js",
+          "crates/charts/web/chart.css",
+          "crates/core/Cargo.toml",
+          "crates/core/src/desktop/required_ui.rs",
+          "crates/core/src/desktop.rs",
+          "crates/core/src/main.rs",
+          "crates/core/src/server.rs",
+          "crates/launch/Cargo.toml",
+          "crates/launch/src/main.rs",
+          "crates/plugins/Cargo.toml",
+          "crates/plugins/src/lib.rs",
+          "crates/plugins/src/startup.rs",
+          "crates/protocol/Cargo.toml",
+          "crates/protocol/src/lib.rs",
+          "crates/shell/Cargo.toml",
+          "crates/shell/src/health.rs",
+          "crates/shell/src/main.rs",
+          "crates/shell/src/native.rs",
+          "crates/shell/src/storage_helper.rs",
+          "crates/ui-host/Cargo.toml",
+          "crates/ui-host/src/backup_settings.rs",
+          "crates/ui-host/src/chart_annotations.rs",
+          "crates/ui-host/src/im2480_web.rs",
+          "crates/ui-host/src/lib.rs",
+          "crates/ui-host/src/main.rs",
+          "crates/ui-host/src/native_files.rs",
+          "crates/ui-host/src/parameter_library.rs",
+          "crates/ui-host/src/presentation_settings.rs",
+          "crates/ui-host/src/profile_files.rs",
+          "crates/ui-host/src/storage_inventory.rs",
+          "crates/ui-host/web/app-files.js",
+          "crates/ui-host/web/app-health.js",
+          "crates/ui-host/web/app-settings.js",
+          "crates/ui-host/web/app.css",
+          "crates/ui-host/web/app.js",
+          "crates/ui-host/web/im2480.js",
+          "crates/ui-host/web/index.html",
+          "crates/ui-host/web/parameter-catalog.js",
+          "crates/ui-host/web/parameter-library.js",
+          "crates/ui-host/web/parameter-settings.js",
+          "crates/ui-host/web/ui-registry.js",
+          "plugins/charts/plugin.json",
+          "tools/package_prototype.py",
+          "tools/validate_ui_host.py",
+          "tools/validate_ui_host_browser.cjs"
+        ],
+        "binaries": {
+          "kern-core": "dd2189b7c17476209dbbdd39c6bf9cdc9359334b11358c394d4919cdc645df96",
+          "kern-shell": "9479955938942d0b10bca1cfbc76d916903c3541b81095de3a016f16386e7bf9",
+          "kern-ui-host": "467576d239e49b7d0b4255f334b1136c612ab77b0840f27c5bf0af27d2604231",
+          "kern-launch": "58393d16fdc4cf9a46169f10c6b9fd2b63d8638f4e6e0885f825c2a8fc3241b8",
+          "kern-charts": "0539576cc9a3c34709a8c8042fe5593f8c99c5969b794b0912d8c411322f0258",
+          "kern-processor": "073fb597212246265b9c5838c05635fd260ee7f57491baddeba4a51b51ea64e7",
+          "kern-recorder": "f66dfe9cd62e6fd04aa5d07cbfc896f88c46bf5628e89b0d7e95bba9389d8b0d"
+        },
+        "not_checked": [
+          "Working profile/dist deployment",
+          "Actual COM/hardware",
+          "Power-loss durability",
+          "Weak hardware/endurance/macOS",
+          "Arbitrary external JS sandbox; builtin declarations stay loaded once"
+        ]
+      }
+    }
+  ],
+  "hardware_ports_used": false,
+  "working_profile_modified": false,
+  "working_installation_replaced": false,
+  "limitations": [
+    "Automatic Unicode regression uses a missing path; supplemental existing Windows Unicode path was accepted by Win32; visual selection not inspected",
+    "Some UI faults are injected at API boundary; read-only write failure is real on QA file",
+    "No live-profile migration/copy; previous binary tested only headlessly on synthetic data",
+    "No weak hardware/GPU/Windows10/macOS/endurance/power-loss acceptance",
+    "No coordinated drain/live-copy/retention implementation"
+  ],
+  "native_unicode_supplement": {
+    "passed": true,
+    "existing_path": true,
+    "path_has_cyrillic": true,
+    "path_has_spaces": true,
+    "new_non_ascii_filename_created": false,
+    "file_content_read": false,
+    "file_content_executed": false,
+    "path_sha256": "0763b909dd5f5977855142db2adc57ed1728fa28543e188764e21dad5e127af0",
+    "binary_sha256": "9479955938942d0b10bca1cfbc76d916903c3541b81095de3a016f16386e7bf9",
+    "operations": [
+      "validate",
+      "show_file"
+    ],
+    "win32_selection_accepted": true,
+    "visual_selection_inspected": false
+  },
+  "entrypoints_scope": "Root CMD launchers are checked separately from the runtime-source fingerprint",
+  "entrypoints": {
+    "passed": true,
+    "working_directory": "outside_repository",
+    "profile": "dist/Kern-Prototype-0.1.0-U7/data/isolated",
+    "initial_profile_was_absent": false,
+    "calibration_revision": 0,
+    "raw_batches": 0,
+    "im2480_started": false,
+    "ui_host_mode": "managed",
+    "root_start_sha256": "6fa95b29908fbff26df2b4b1bfea78a10a4032b4a721393bed15214c5901272e",
+    "root_stop_sha256": "e2f4166fed0a15ff6cd8f60c4562ce96b3f05561aae36217f8a929b0fbecccd4",
+    "stopped_by_matching_command": true,
+    "executables_released": true
+  },
+  "manual_live_guard": {
+    "passed": true,
+    "without_flag_exit": 2,
+    "hardware_ports_used": false
+  }
+}

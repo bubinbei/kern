@@ -1,6 +1,6 @@
 """Exercise the packaged launcher and owned-consumer recovery against the running emulator."""
 from __future__ import annotations
-import ctypes as C,json,subprocess,time
+import argparse,ctypes as C,json,subprocess,time
 from ctypes import wintypes as W
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
@@ -10,6 +10,10 @@ from validate_desktop import K,U,window
 ROOT=Path(__file__).resolve().parents[1]
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--allow-live-emulator',action='store_true')
+    args=parser.parse_args()
+    if not args.allow_live_emulator:parser.error('This manual test can open COM. Use validate_release.py for synthetic U7 acceptance; live tests require explicit authorization.')
     bundle=ROOT/'dist/Kern-Prototype-0.1.0';qa=ROOT/'target/qa'/('prototype-managed-'+datetime.now(timezone(timedelta(hours=4))).strftime('%Y%m%d-%H%M%S'));qa.mkdir(parents=True);profile=qa/'profile'
     thread=[]
     def wait(fn,seconds=45):

@@ -1,6 +1,6 @@
 # Stages and acceptance
 
-U4 completed on 2026-10-27: [file inventory/bridge](DATA_FILES.md), [report](../validation/file-inventory-20261027.json). U5 is complete: [profile/migration/startup](PROFILE_STARTUP.md), [report](../validation/startup-profile-20261027.json). U6 is complete: [mandatory UI-host/optional charts](UI_HOST.md). Next: **U7 integration and delivery**. Working dist remains unchanged; earlier stage results below are historical.
+U4 completed on 2026-10-27: [file inventory/bridge](DATA_FILES.md), [report](../validation/file-inventory-20261027.json). U5 is complete: [profile/migration/startup](PROFILE_STARTUP.md), [report](../validation/startup-profile-20261027.json). U6 is complete: [mandatory UI-host/optional charts](UI_HOST.md). U7 is complete for the prototype: [separate new bundle](DELIVERY.md), [combined acceptance](../validation/release-20261027.json). The old installation is retained; next are safe working-copy activation and resource validation. Earlier stage results below are historical.
 
 ## Stabilization priority following the 26 October 2026 audit
 
@@ -8,7 +8,7 @@ The [prototype audit](AUDIT_2026-10-26.md) retains Rust/redb/uPlot, but prioriti
 
 The next implementer starts with the first unfinished instruction stage, verifies persistence after restart on a synthetic profile and keeps UI refactoring separate from archive-format changes. Then measure the whole application including browser on J4125 and run 72-hour acceptance. Existing C/R/N stages below retain their criteria; this refines the immediate work order.
 
-U0 was implemented on 2026-10-27 in source and the validated release binary: [report](../validation/ui-health-20261027.json). U1 is also complete: [forms/drafts](../validation/settings-forms-20261027.json). U2 is complete: [workspace/flags and restarts](../validation/chart-workspace-20261027.json). U3 is complete: [one UI registry](../validation/ui-registry-20261027.json). U4 is also complete (files, sizes and Explorer); the working bundle has not been updated. After U3, A01 first implements [segments/checkpoints/restore without deletion](STORAGE_LIFECYCLE.md), with [acceptance](../validation/segmented-history-20261027.json). Working deployment, retention/deletion, coordinated drain and U5–U7 remain outstanding.
+U0 was implemented on 2026-10-27 in source and the validated release binary: [report](../validation/ui-health-20261027.json). U1 is also complete: [forms/drafts](../validation/settings-forms-20261027.json). U2 is complete: [workspace/flags and restarts](../validation/chart-workspace-20261027.json). U3 is complete: [one UI registry](../validation/ui-registry-20261027.json). U4 is also complete (files, sizes and Explorer); the working bundle has not been updated. After U3, A01 first implements [segments/checkpoints/restore without deletion](STORAGE_LIFECYCLE.md), with [acceptance](../validation/segmented-history-20261027.json). U5–U7 are accepted in a separate bundle; working-profile activation, retention/deletion and coordinated drain remain outstanding.
 
 ## Overall stages
 

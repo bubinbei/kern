@@ -448,7 +448,8 @@ impl PlotQuery {
                 "Plot requires 1..8 IDs, 32..1024 pixels and an interval up to 24h",
             ));
         }
-        let bins = usize::from(pixels).min(1000 / ids.len()).max(1);
+        // Six points per bucket still fit the existing 5000-point response budget.
+        let bins = usize::from(pixels).min(5000 / 6 / ids.len()).max(1);
         Ok(Self {
             from,
             to,
@@ -481,7 +482,7 @@ impl PlotQuery {
             );
             let values = self.groups.entry((v.id, bucket)).or_default();
             values.push(point);
-            if values.len() > 5 {
+            if values.len() > 6 {
                 values.sort_by_key(|p| (p.0, p.2));
                 let first = values[0];
                 let last = *values.last().unwrap();
@@ -495,11 +496,20 @@ impl PlotQuery {
                     .filter(|p| p.1.is_some())
                     .max_by(|a, b| a.1.unwrap().total_cmp(&b.1.unwrap()))
                     .copied();
-                let gap = values.iter().find(|p| p.1.is_none()).copied();
+                let first_gap = values.iter().find(|p| p.1.is_none()).copied();
+                let last_gap = values.iter().rfind(|p| p.1.is_none()).copied();
                 *values = vec![first, last];
                 values.extend(low);
                 values.extend(high);
-                values.extend(gap);
+                values.extend(first_gap);
+                values.extend(last_gap);
+                // Conservatively omit the interior of a multi-gap span rather
+                // than invent continuity between retained extrema. Raw is untouched.
+                if let (Some(a), Some(b)) = (first_gap, last_gap) {
+                    values.retain(|p| {
+                        p.1.is_none() || (p.0, p.2) < (a.0, a.2) || (p.0, p.2) > (b.0, b.2)
+                    });
+                }
                 values.sort_by_key(|p| (p.0, p.2));
                 values.dedup_by_key(|p| p.2);
             }
@@ -513,7 +523,20 @@ impl PlotQuery {
                 let mut points = vec![];
                 for ((key, _), values) in &self.groups {
                     if key == &id {
-                        points.extend(values.iter().copied());
+                        let gaps: Vec<_> = values.iter().filter(|p| p.1.is_none()).collect();
+                        let first = gaps.iter().map(|p| (p.0, p.2)).min();
+                        let last = gaps.iter().map(|p| (p.0, p.2)).max();
+                        points.extend(
+                            values
+                                .iter()
+                                .filter(|p| {
+                                    p.1.is_none()
+                                        || first.is_none()
+                                        || Some((p.0, p.2)) < first
+                                        || Some((p.0, p.2)) > last
+                                })
+                                .copied(),
+                        );
                     }
                 }
                 points.sort_by_key(|p| (p.0, p.2));
@@ -547,6 +570,64 @@ fn decode(bytes: &[u8]) -> io::Result<Event> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn plot_batch(t: usize, gap: bool) -> ParameterBatch {
+        ParameterBatch {
+            raw_event: t as u64 + 1,
+            revision: 1,
+            source: "test".into(),
+            source_session: 1,
+            source_sequence: t as u64 + 1,
+            measured_unix_ms: t as i64,
+            received_unix_ms: t as i64,
+            values: vec![ParameterSample {
+                id: "p".into(),
+                value: (!gap).then_some(t as f64),
+                quality: if gap { Quality::Missing } else { Quality::Good },
+                reason: None,
+                input_time_ms: None,
+            }],
+        }
+    }
+    #[test]
+    fn plot_reduction_never_bridges_multiple_gaps_even_out_of_order() {
+        // All 1024 quality patterns in one bucket, including the audit's gaps 1/4/7.
+        for mask in 0..1024 {
+            for order in [
+                vec![0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                vec![9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+                vec![0, 3, 6, 9, 1, 4, 7, 2, 5, 8],
+            ] {
+                let mut query = PlotQuery::new(0, 10000, 32, vec!["p".into()], u64::MAX).unwrap();
+                for t in order {
+                    query.push(plot_batch(t, mask & (1 << t) != 0));
+                }
+                assert!(query.groups.values().all(|v| v.len() <= 6));
+                let Reply::Plot { series, .. } = query.finish() else {
+                    panic!()
+                };
+                for pair in series[0].points.windows(2) {
+                    if pair[0].1.is_some() && pair[1].1.is_some() {
+                        for t in pair[0].0 + 1..pair[1].0 {
+                            assert_eq!(mask & (1 << t), 0, "hidden gap {t}, mask {mask}, {pair:?}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    #[test]
+    fn plot_reduction_is_bounded_and_preserves_clean_extrema() {
+        let mut query = PlotQuery::new(0, 10000, 1024, vec!["p".into()], u64::MAX).unwrap();
+        for t in 0..10000 {
+            query.push(plot_batch(t, false));
+        }
+        let Reply::Plot { series, .. } = query.finish() else {
+            panic!()
+        };
+        assert!(series[0].points.len() <= 5000);
+        assert_eq!(series[0].points.first().unwrap().1, Some(0.0));
+        assert_eq!(series[0].points.last().unwrap().1, Some(9999.0));
+    }
     #[test]
     fn archive_baseline_pages_replay_and_crc_damage_refuses() {
         let profile =

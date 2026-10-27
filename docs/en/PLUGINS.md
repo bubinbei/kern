@@ -1,5 +1,7 @@
 # Plugins and the required shell
 
+U7: distinguish `plugin.json` schema1/2 (one plugin contract) from root schema2 `manifest.json` (delivery inventory/hashes). The latter neither loads plugins nor grants permissions; a separate tool verifies it. [Delivery/limits](DELIVERY.md). Arbitrary user files/profiles are not shipped resources.
+
 U6 extracts mandatory `kern-ui-host` from charts. Shared screens/APIs/forms live in `crates/ui-host`; charts is an optional builtin API1 renderer without PID/exe, owning renderer/CSS/appearance form. Native schema1 manifests stay compatible; schema2 introduces `component` and loads no external JS. Profile preferences survive charts disable/removal. Host supervision and native-shell emergency access are independent of acquisition/writers. [Contract and explanation](UI_HOST.md). Working dist is unchanged; U7 remains.
 U5 separates desired startup from current PID/stop/safe mode. Startup uses the U1 form adapter and single ⋮ entry, linked from every plugin settings section. IM2480 configuration moves into the profile with markers/conflict checks and can be saved while stopped without COM. [Contract and explanation](PROFILE_STARTUP.md).
 
