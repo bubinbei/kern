@@ -1,7 +1,9 @@
-//! redb event ledger. Only the core opens this file; readers share its Database.
+//! redb ledger files and the core-owned segmented collection.
+mod segments;
 use crate::state::{Event, State};
 use kern_protocol::*;
 use redb::{Database, Durability, ReadableDatabase, ReadableTable, TableDefinition};
+pub use segments::{RedbStore, collection_inventory, collection_size};
 use std::{
     collections::BTreeMap,
     io,
@@ -20,26 +22,54 @@ fn err(e: impl std::fmt::Display) -> io::Error {
     io::Error::other(e.to_string())
 }
 #[derive(Clone)]
-pub struct RedbStore {
-    db: Arc<Database>,
+enum LedgerDatabase {
+    Write(Arc<Database>),
+    Read(Arc<redb::ReadOnlyDatabase>),
+}
+impl LedgerDatabase {
+    fn begin_read(&self) -> io::Result<redb::ReadTransaction> {
+        match self {
+            Self::Write(db) => db.begin_read(),
+            Self::Read(db) => db.begin_read(),
+        }
+        .map_err(err)
+    }
+    fn begin_write(&self) -> io::Result<redb::WriteTransaction> {
+        match self {
+            Self::Write(db) => db.begin_write().map_err(err),
+            Self::Read(_) => Err(err("Sealed ledger is read-only")),
+        }
+    }
+}
+#[derive(Clone)]
+struct LedgerFile {
+    db: LedgerDatabase,
     path: PathBuf,
 }
-impl RedbStore {
+impl LedgerFile {
+    #[cfg(test)]
     pub fn open(profile: &Path, create: bool) -> io::Result<Self> {
-        let path = profile.join(FILE);
+        Self::open_path(&profile.join(FILE), create, false)
+    }
+    fn open_path(path: &Path, create: bool, read_only: bool) -> io::Result<Self> {
+        let path = path.to_path_buf();
         let exists = path.exists();
         let mut builder = Database::builder();
         builder.set_cache_size(16 * 1024 * 1024);
-        let db = if create && !exists {
-            builder.create(&path)
+        let db = if read_only {
+            builder.set_cache_size(2 * 1024 * 1024);
+            LedgerDatabase::Read(Arc::new(builder.open_read_only(&path).map_err(err)?))
         } else {
-            builder.open(&path)
-        }
-        .map_err(err)?;
-        let store = Self {
-            db: Arc::new(db),
-            path,
+            LedgerDatabase::Write(Arc::new(
+                if create && !exists {
+                    builder.create(&path)
+                } else {
+                    builder.open(&path)
+                }
+                .map_err(err)?,
+            ))
         };
+        let store = Self { db, path };
         if !exists {
             let tx = store.db.begin_write().map_err(err)?;
             {
@@ -162,11 +192,6 @@ impl RedbStore {
         Ok(())
     }
     pub fn append(&self, event: &Event) -> io::Result<u64> {
-        if std::fs::metadata(&self.path)?.len() >= FILE_LIMIT {
-            return Err(err(
-                "Prototype database quota reached (4 GiB); intake stopped explicitly",
-            ));
-        }
         let json = serde_json::to_vec(event).map_err(err)?;
         if json.len() > 60 * 1024 {
             return Err(err("Event exceeds prototype limit"));
@@ -180,7 +205,8 @@ impl RedbStore {
             seq = meta
                 .get("sequence")
                 .map_err(err)?
-                .map_or(1, |v| v.value() + 1);
+                .map_or(Some(1), |v| v.value().checked_add(1))
+                .ok_or_else(|| err("Event sequence exhausted"))?;
             meta.insert("sequence", seq).map_err(err)?;
         }
         let mut bytes = crc32fast::hash(&json).to_le_bytes().to_vec();
@@ -295,14 +321,123 @@ impl RedbStore {
             through,
         })
     }
-    pub fn plot(
-        &self,
-        from: i64,
-        to: i64,
-        pixels: u16,
-        ids: Vec<String>,
-        through: u64,
-    ) -> io::Result<Reply> {
+    fn read_plot(&self, query: &mut PlotQuery) -> io::Result<()> {
+        let tx = self.db.begin_read().map_err(err)?;
+        let index = tx.open_table(RESULTS).map_err(err)?;
+        let events = tx.open_table(EVENTS).map_err(err)?;
+        for row in index
+            .range((query.from, 0)..=(query.to, u64::MAX))
+            .map_err(err)?
+            .rev()
+        {
+            if query.scanned >= 200_000
+                || query.started.elapsed() > std::time::Duration::from_secs(2)
+            {
+                query.truncated = true;
+                break;
+            }
+            query.scanned += 1;
+            let (_, seq) = row.map_err(err)?;
+            let seq = seq.value();
+            if seq > query.through {
+                continue;
+            }
+            let bytes = events
+                .get(seq)
+                .map_err(err)?
+                .ok_or_else(|| err("Broken history index"))?;
+            let Event::ParametersStored { batch } = decode(bytes.value())? else {
+                return Err(err("Wrong history index type"));
+            };
+            query.push(batch);
+        }
+        Ok(())
+    }
+    fn bounds(&self) -> io::Result<(u64, Option<(i64, i64)>)> {
+        let tx = self.db.begin_read().map_err(err)?;
+        let sequence = tx
+            .open_table(META)
+            .map_err(err)?
+            .get("sequence")
+            .map_err(err)?
+            .map_or(0, |v| v.value());
+        let times = tx.open_table(RESULTS).map_err(err)?;
+        let range = match (times.first().map_err(err)?, times.last().map_err(err)?) {
+            (Some((a, _)), Some((b, _))) => Some((a.value().0, b.value().0)),
+            _ => None,
+        };
+        Ok((sequence, range))
+    }
+    fn bind(&self, number: u32, collection: u64) -> io::Result<()> {
+        if self.collection()?.is_some_and(|old| old != collection) {
+            return Err(err("Ledger collection identity mismatch"));
+        }
+        {
+            let tx = self.db.begin_read()?;
+            if tx
+                .open_table(META)
+                .map_err(err)?
+                .get("segment_number")
+                .map_err(err)?
+                .is_some_and(|v| v.value() != u64::from(number))
+            {
+                return Err(err("Ledger segment number cannot be rebound"));
+            }
+        }
+        let mut tx = self.db.begin_write()?;
+        tx.set_durability(Durability::Immediate).map_err(err)?;
+        tx.open_table(META)
+            .map_err(err)?
+            .insert("segment_number", u64::from(number))
+            .map_err(err)?;
+        tx.open_table(META)
+            .map_err(err)?
+            .insert("collection_id", collection)
+            .map_err(err)?;
+        tx.commit().map_err(err)
+    }
+    fn collection(&self) -> io::Result<Option<u64>> {
+        let tx = self.db.begin_read()?;
+        Ok(tx
+            .open_table(META)
+            .map_err(err)?
+            .get("collection_id")
+            .map_err(err)?
+            .map(|v| v.value()))
+    }
+    fn identity(&self, number: u32, base: u64, collection: Option<u64>) -> io::Result<()> {
+        let stored_collection = self.collection()?;
+        let tx = self.db.begin_read()?;
+        let actual = tx
+            .open_table(META)
+            .map_err(err)?
+            .get("segment_number")
+            .map_err(err)?
+            .map(|v| v.value());
+        if collection.is_some_and(|id| stored_collection != Some(id))
+            || (actual != Some(u64::from(number)) && !(number == 1 && actual.is_none()))
+            || self.baseline()?.map_or(0, |s| s.event_sequence) != base
+        {
+            return Err(err("Ledger segment identity/base mismatch"));
+        }
+        Ok(())
+    }
+}
+type PlotPoint = (i64, Option<f64>, u64);
+type PlotGroups = BTreeMap<(String, usize), Vec<PlotPoint>>;
+struct PlotQuery {
+    from: i64,
+    to: i64,
+    ids: Vec<String>,
+    through: u64,
+    bins: usize,
+    groups: PlotGroups,
+    truncated: bool,
+    started: std::time::Instant,
+    scanned: usize,
+}
+impl PlotQuery {
+    fn new(from: i64, to: i64, pixels: u16, ids: Vec<String>, through: u64) -> io::Result<Self> {
         if from >= to
             || to.saturating_sub(from) > 86_400_000
             || ids.is_empty()
@@ -314,78 +449,69 @@ impl RedbStore {
             ));
         }
         let bins = usize::from(pixels).min(1000 / ids.len()).max(1);
-        let tx = self.db.begin_read().map_err(err)?;
-        let index = tx.open_table(RESULTS).map_err(err)?;
-        let events = tx.open_table(EVENTS).map_err(err)?;
-        let mut groups = BTreeMap::<(String, usize), Vec<(i64, Option<f64>, u64)>>::new();
-        let mut truncated = false;
-        let start = std::time::Instant::now();
-        for (n, row) in index
-            .range((from, 0)..=(to, u64::MAX))
-            .map_err(err)?
-            .rev()
-            .enumerate()
+        Ok(Self {
+            from,
+            to,
+            ids,
+            through,
+            bins,
+            groups: BTreeMap::new(),
+            truncated: false,
+            started: std::time::Instant::now(),
+            scanned: 0,
+        })
+    }
+    fn push(&mut self, batch: ParameterBatch) {
+        let bucket = (((batch.received_unix_ms - self.from) as f64 / (self.to - self.from) as f64
+            * self.bins as f64) as usize)
+            .min(self.bins - 1);
+        for v in batch
+            .values
+            .into_iter()
+            .filter(|v| self.ids.contains(&v.id))
         {
-            if n >= 200_000 || start.elapsed() > std::time::Duration::from_secs(2) {
-                truncated = true;
-                break;
-            }
-            let (_, seq) = row.map_err(err)?;
-            let seq = seq.value();
-            if seq > through {
-                continue;
-            }
-            let row = events
-                .get(seq)
-                .map_err(err)?
-                .ok_or_else(|| err("Broken history index"))?;
-            let Event::ParametersStored { batch } = decode(row.value())? else {
-                return Err(err("Wrong history index type"));
-            };
-            let bucket = (((batch.received_unix_ms - from) as f64 / (to - from) as f64
-                * bins as f64) as usize)
-                .min(bins - 1);
-            for v in batch.values.into_iter().filter(|v| ids.contains(&v.id)) {
-                let p = (
-                    batch.received_unix_ms,
-                    if v.quality == Quality::Good {
-                        v.value
-                    } else {
-                        None
-                    },
-                    batch.raw_event,
-                );
-                let values = groups.entry((v.id, bucket)).or_default();
-                values.push(p);
-                if values.len() > 5 {
-                    values.sort_by_key(|p| (p.0, p.2));
-                    let first = values[0];
-                    let last = *values.last().unwrap();
-                    let low = values
-                        .iter()
-                        .filter(|p| p.1.is_some())
-                        .min_by(|a, b| a.1.unwrap().total_cmp(&b.1.unwrap()))
-                        .copied();
-                    let high = values
-                        .iter()
-                        .filter(|p| p.1.is_some())
-                        .max_by(|a, b| a.1.unwrap().total_cmp(&b.1.unwrap()))
-                        .copied();
-                    let gap = values.iter().find(|p| p.1.is_none()).copied();
-                    *values = vec![first, last];
-                    values.extend(low);
-                    values.extend(high);
-                    values.extend(gap);
-                    values.sort_by_key(|p| (p.0, p.2));
-                    values.dedup_by_key(|p| p.2);
-                }
+            let point = (
+                batch.received_unix_ms,
+                if v.quality == Quality::Good {
+                    v.value
+                } else {
+                    None
+                },
+                batch.raw_event,
+            );
+            let values = self.groups.entry((v.id, bucket)).or_default();
+            values.push(point);
+            if values.len() > 5 {
+                values.sort_by_key(|p| (p.0, p.2));
+                let first = values[0];
+                let last = *values.last().unwrap();
+                let low = values
+                    .iter()
+                    .filter(|p| p.1.is_some())
+                    .min_by(|a, b| a.1.unwrap().total_cmp(&b.1.unwrap()))
+                    .copied();
+                let high = values
+                    .iter()
+                    .filter(|p| p.1.is_some())
+                    .max_by(|a, b| a.1.unwrap().total_cmp(&b.1.unwrap()))
+                    .copied();
+                let gap = values.iter().find(|p| p.1.is_none()).copied();
+                *values = vec![first, last];
+                values.extend(low);
+                values.extend(high);
+                values.extend(gap);
+                values.sort_by_key(|p| (p.0, p.2));
+                values.dedup_by_key(|p| p.2);
             }
         }
-        let series = ids
+    }
+    fn finish(self) -> Reply {
+        let series = self
+            .ids
             .into_iter()
             .map(|id| {
                 let mut points = vec![];
-                for ((key, _), values) in &groups {
+                for ((key, _), values) in &self.groups {
                     if key == &id {
                         points.extend(values.iter().copied());
                     }
@@ -401,9 +527,13 @@ impl RedbStore {
                 }
             })
             .collect();
-        Ok(Reply::Plot { series, truncated })
+        Reply::Plot {
+            series,
+            truncated: self.truncated,
+        }
     }
 }
+
 fn decode(bytes: &[u8]) -> io::Result<Event> {
     if bytes.len() < 4
         || bytes.len() > 64 * 1024
@@ -422,7 +552,7 @@ mod tests {
         let profile =
             std::env::temp_dir().join(format!("kern-baseline-{}", kern_protocol::token().unwrap()));
         std::fs::create_dir(&profile).unwrap();
-        let store = RedbStore::open(&profile, true).unwrap();
+        let store = LedgerFile::open(&profile, true).unwrap();
         let mut state = State::default();
         let map: CalibrationMap =
             serde_json::from_str(include_str!("../../../plugins/calibration.example.json"))
@@ -490,7 +620,7 @@ mod tests {
     fn committed_reopen_and_aborted_transaction_preserve_prefix() {
         let root = folder();
         {
-            let store = RedbStore::open(&root, true).unwrap();
+            let store = LedgerFile::open(&root, true).unwrap();
             assert_eq!(
                 store
                     .append(&Event::SettingsBaseline {
@@ -517,7 +647,7 @@ mod tests {
                 .unwrap();
         }
         {
-            let store = RedbStore::open(&root, false).unwrap();
+            let store = LedgerFile::open(&root, false).unwrap();
             let mut state = State::default();
             store.replay(&mut state).unwrap();
             assert_eq!(state.event_sequence, 2);
@@ -529,7 +659,7 @@ mod tests {
     fn application_crc_corruption_is_refused() {
         let root = folder();
         {
-            let store = RedbStore::open(&root, true).unwrap();
+            let store = LedgerFile::open(&root, true).unwrap();
             store
                 .append(&Event::SettingsBaseline {
                     settings: Settings::default(),

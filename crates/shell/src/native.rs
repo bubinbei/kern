@@ -20,6 +20,134 @@ use windows_sys::Win32::{
 };
 
 const REFRESH: u16 = 101;
+fn storage_helper() -> io::Result<serde_json::Value> {
+    use std::io::Read;
+    use windows_sys::Win32::{Storage::FileSystem::GetVolumePathNameW, System::Com::*};
+    let mut data = vec![];
+    io::stdin().take(64 * 1024 + 1).read_to_end(&mut data)?;
+    if data.len() > 64 * 1024 {
+        return Err(io::Error::other("Native input limit"));
+    }
+    let value: serde_json::Value = serde_json::from_slice(&data)?;
+    let operation = value["operation"].as_str().unwrap_or_default();
+    let paths = value["paths"]
+        .as_array()
+        .filter(|v| !v.is_empty() && v.len() <= 32)
+        .ok_or_else(|| io::Error::other("Native path count limit"))?;
+    if !matches!(
+        operation,
+        "probe" | "open_folder" | "show_file" | "validate"
+    ) || (operation != "probe" && paths.len() != 1)
+    {
+        return Err(io::Error::other("Invalid native operation"));
+    }
+    let mut rows = vec![];
+    for item in paths {
+        let text = item
+            .as_str()
+            .filter(|s| s.len() <= 4096)
+            .ok_or_else(|| io::Error::other("Native path limit"))?;
+        let path = std::path::Path::new(text);
+        let result = (|| -> io::Result<serde_json::Value> {
+            if operation == "probe" {
+                let existing = path
+                    .ancestors()
+                    .find(|p| p.exists())
+                    .ok_or_else(|| io::Error::other("Volume unavailable"))?;
+                let existing = crate::storage_helper::checked(existing)?;
+                let mut volume = vec![0u16; 32768];
+                let mut free = 0;
+                // SAFETY: buffers remain owned and valid for both synchronous OS calls.
+                unsafe {
+                    if GetVolumePathNameW(
+                        wide(&existing.to_string_lossy()).as_ptr(),
+                        volume.as_mut_ptr(),
+                        volume.len() as u32,
+                    ) == 0
+                    {
+                        return Err(io::Error::last_os_error());
+                    }
+                    if GetDiskFreeSpaceExW(volume.as_ptr(), &mut free, null_mut(), null_mut()) == 0
+                    {
+                        return Err(io::Error::last_os_error());
+                    }
+                }
+                let end = volume.iter().position(|v| *v == 0).unwrap_or(volume.len());
+                return Ok(
+                    serde_json::json!({"path":text,"volume_id":String::from_utf16_lossy(&volume[..end]),"free_bytes":free}),
+                );
+            }
+            let action = if operation == "validate" {
+                value["action"].as_str().unwrap_or_default()
+            } else {
+                operation
+            };
+            let target = crate::storage_helper::target(path, action)?;
+            if operation == "validate" {
+                return Ok(serde_json::json!({"target":target}));
+            }
+            let shell_path = crate::storage_helper::shell_path(&target);
+            // SAFETY: this helper owns its STA, PIDL and terminated strings. Only
+            // a validated directory is explored; file content is never executed.
+            unsafe {
+                let hr = CoInitializeEx(null(), COINIT_APARTMENTTHREADED as u32);
+                if hr < 0 {
+                    return Err(io::Error::other(format!("Explorer COM error {hr}")));
+                }
+                let result = if action == "open_folder" {
+                    let n = ShellExecuteW(
+                        null_mut(),
+                        wide("explore").as_ptr(),
+                        wide(&shell_path).as_ptr(),
+                        null(),
+                        null(),
+                        SW_SHOWNORMAL,
+                    ) as isize;
+                    if n > 32 {
+                        Ok(())
+                    } else {
+                        Err(io::Error::other(format!("Explorer error {n}")))
+                    }
+                } else {
+                    let mut pidl = null_mut();
+                    let hr = SHParseDisplayName(
+                        wide(&shell_path).as_ptr(),
+                        null_mut(),
+                        &mut pidl,
+                        0,
+                        null_mut(),
+                    );
+                    let result = if hr < 0 {
+                        hr
+                    } else {
+                        SHOpenFolderAndSelectItems(pidl, 0, null(), 0)
+                    };
+                    if !pidl.is_null() {
+                        CoTaskMemFree(pidl.cast());
+                    }
+                    if result < 0 {
+                        Err(io::Error::other(format!(
+                            "Explorer selection error {result}"
+                        )))
+                    } else {
+                        Ok(())
+                    }
+                };
+                CoUninitialize();
+                result?;
+            }
+            Ok(serde_json::json!({"opened":true}))
+        })();
+        if operation == "probe" {
+            rows.push(
+                result.unwrap_or_else(|e| serde_json::json!({"path":text,"error":e.to_string()})),
+            );
+        } else {
+            return result;
+        }
+    }
+    Ok(serde_json::json!({"volumes":rows}))
+}
 fn pick_folder() -> io::Result<Option<String>> {
     use windows_sys::Win32::System::Com::*;
     // SAFETY: this short-lived helper owns its STA, PIDL and UTF-16 buffers. The
@@ -817,6 +945,11 @@ pub fn error(message: &str) {
 }
 pub fn run() -> io::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args == ["--storage-helper", "1"] {
+        let value = storage_helper().unwrap_or_else(|e| serde_json::json!({"error":e.to_string()}));
+        println!("{value}");
+        return Ok(());
+    }
     if args == ["--pick-folder", "1"] {
         let value = match pick_folder() {
             Ok(folder) => serde_json::json!({"folder":folder}),

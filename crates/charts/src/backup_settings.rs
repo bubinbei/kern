@@ -10,11 +10,19 @@ use std::{
     time::{Duration, Instant},
 };
 pub fn get(profile: &Path) -> io::Result<Value> {
-    let s = ensure_settings(profile)?;
+    // Existing identity/configuration is an atomic snapshot, not a write operation.
+    // UI polling must not contend with the recorder's settings lock.
+    let current = read_settings(profile)?;
+    let s = if current.profile_id.is_empty() {
+        ensure_settings(profile)?
+    } else {
+        current
+    };
     Ok(
         json!({"result":"backup_settings","settings":s,"file":s.path(profile),"status":status(profile)}),
     )
 }
+
 pub fn save(profile: &Path, body: &[u8]) -> io::Result<Value> {
     let v: Value = serde_json::from_slice(body)?;
     if v.as_object().is_none_or(|v| {
@@ -89,4 +97,22 @@ pub fn pick(profile: &Path, stop: &AtomicBool) -> io::Result<Value> {
         return Err(io::Error::other(v["error"].as_str().unwrap().to_string()));
     }
     Ok(json!({"result":"backup_folder","folder":v["folder"]}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn existing_snapshot_is_readable_while_writer_owns_settings_lock() {
+        let profile = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../target/qa")
+            .join(format!("backup-read-{}", kern_protocol::token().unwrap()));
+        std::fs::create_dir_all(&profile).unwrap();
+        let settings = ensure_settings(&profile).unwrap();
+        let _lock = crate::profile_files::lock(&profile, "backup-settings.lock").unwrap();
+        assert_eq!(
+            get(&profile).unwrap()["settings"]["profile_id"],
+            settings.profile_id
+        );
+    }
 }

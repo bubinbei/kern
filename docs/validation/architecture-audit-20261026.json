@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "audit_date": "2026-10-26T19:42:36+04:00",
+  "source_commit": "b086bdf11bdf37983e0d1ab04f7dd4aed8c1f83a",
+  "scope": "Read-only architecture/source review; documentation-only changes. No production restart, configuration write, port access or recovery operation.",
+  "checks_rerun": {
+    "cargo_test_workspace_locked": {
+      "passed": true,
+      "tests": 60
+    },
+    "python_unittest_discover_tests": {
+      "passed": true,
+      "tests": 13
+    }
+  },
+  "live_read_only_observation": {
+    "database_bytes": 4294971392,
+    "quota_bytes": 4294967296,
+    "disk_error": "Prototype database quota reached (4 GiB); intake stopped explicitly",
+    "event_sequence": 1731804,
+    "last_raw_event": 1731802,
+    "processor_position": 1731799
+  },
+  "not_checked": [
+    "Fresh browser reproduction of all user-reported settings failures",
+    "Power-loss or full fault-injection campaign",
+    "J4125 CPU/GPU/RAM measurements including browser",
+    "24-72 hour endurance",
+    "Current archive full restore",
+    "New release build or deployment"
+  ],
+  "implementation_status": "No audit recommendation implemented",
+  "independent_reducer_probe": {
+    "method": "Python reproduction of current storage.rs display bucket reduction; not a browser or Rust integration run",
+    "input_values": [
+      0,
+      null,
+      2,
+      3,
+      null,
+      5,
+      6,
+      null,
+      8,
+      9
+    ],
+    "output_points": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        null
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        9,
+        9
+      ]
+    ],
+    "finding": "Missing intervals at t4 and t7 are omitted from the display; raw archive is unchanged"
+  }
+}

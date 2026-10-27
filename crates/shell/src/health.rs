@@ -23,12 +23,8 @@ fn size(path: &Path) -> io::Result<u64> {
 impl DiskUsage {
     pub fn read(profile: &Path, free: Option<u64>) -> Self {
         let primary = (|| -> io::Result<u64> {
-            let db = profile.join("measurements.redb");
-            match fs::metadata(&db) {
-                Ok(m) if m.is_file() => return Ok(m.len()),
-                Ok(_) => return Err(io::Error::other("Expected a database file")),
-                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-                Err(e) => return Err(e),
+            if let Some(bytes) = kern_engine::storage::collection_size(profile)? {
+                return Ok(bytes);
             }
             let entries = match fs::read_dir(profile.join("journal")) {
                 Ok(v) => v,
@@ -327,6 +323,34 @@ mod tests {
         assert_eq!(DiskUsage::read(&root, Some(123)).total(), Some(60));
         fs::write(root.join("measurements.redb"), [0; 40]).unwrap();
         assert_eq!(DiskUsage::read(&root, Some(123)).total(), Some(90));
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn primary_usage_includes_all_manifest_segments() {
+        use kern_engine::{state::Event, storage::RedbStore};
+        let root = std::env::temp_dir().join(format!(
+            "kern-primary-size-{}",
+            kern_protocol::token().unwrap()
+        ));
+        fs::create_dir(&root).unwrap();
+        let store = RedbStore::open_with_limit(&root, true, Some(65536)).unwrap();
+        store
+            .append(&Event::SettingsBaseline {
+                settings: kern_protocol::Settings::default(),
+            })
+            .unwrap();
+        for boot in 1..=8 {
+            store.append(&Event::Boot { boot, unix_ms: 0 }).unwrap();
+        }
+        let usage = DiskUsage::read(&root, Some(123));
+        assert_eq!(
+            usage.primary,
+            kern_engine::storage::collection_size(&root).unwrap()
+        );
+        assert!(
+            usage.primary.unwrap() > fs::metadata(root.join("measurements.redb")).unwrap().len()
+        );
+        drop(store);
         fs::remove_dir_all(root).unwrap();
     }
     #[test]

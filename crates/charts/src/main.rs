@@ -1,8 +1,12 @@
 //! Local-only, capability-limited web presentation host. Never serves core IPC tokens.
 mod backup_settings;
+mod chart_annotations;
 mod im2480_web;
+mod native_files;
 mod parameter_library;
 mod presentation_settings;
+mod profile_files;
+mod storage_inventory;
 use kern_protocol::*;
 use std::{
     fs::{self, OpenOptions},
@@ -18,6 +22,10 @@ use std::{
 };
 const HTML: &[u8] = include_bytes!("../web/index.html");
 const JS: &[u8] = include_bytes!("../web/app.js");
+const APP_WORKSPACE: &[u8] = include_bytes!("../web/app-workspace.js");
+const UI_REGISTRY: &[u8] = include_bytes!("../web/ui-registry.js");
+const APP_FILES: &[u8] = include_bytes!("../web/app-files.js");
+const APP_HEALTH: &[u8] = include_bytes!("../web/app-health.js");
 const PARAMETER_SETTINGS: &[u8] = include_bytes!("../web/parameter-settings.js");
 const PARAMETER_LIBRARY: &[u8] = include_bytes!("../web/parameter-library.js");
 const PARAMETER_CATALOG: &[u8] = include_bytes!("../web/parameter-catalog.js");
@@ -46,6 +54,7 @@ fn handle(
     host: &str,
     profile: &std::path::Path,
     stop: &AtomicBool,
+    inventory: &storage_inventory::Cache,
 ) -> io::Result<()> {
     // Windows can inherit FIONBIO from the listener. Workers use blocking I/O
     // with timeouts; a partially arrived request must not become WSAEWOULDBLOCK.
@@ -96,6 +105,10 @@ fn handle(
         let asset = match path {
             "/" => Some(("text/html; charset=utf-8", HTML)),
             "/app.js" => Some(("text/javascript; charset=utf-8", JS)),
+            "/app-workspace.js" => Some(("text/javascript; charset=utf-8", APP_WORKSPACE)),
+            "/ui-registry.js" => Some(("text/javascript; charset=utf-8", UI_REGISTRY)),
+            "/app-files.js" => Some(("text/javascript; charset=utf-8", APP_FILES)),
+            "/app-health.js" => Some(("text/javascript; charset=utf-8", APP_HEALTH)),
             "/im2480.js" => Some(("text/javascript; charset=utf-8", IM2480_UI)),
             "/parameter-settings.js" => {
                 Some(("text/javascript; charset=utf-8", PARAMETER_SETTINGS))
@@ -130,6 +143,21 @@ fn handle(
         );
     }
 
+    if (path == "/api/storage-status" && method == "GET")
+        || (path == "/api/file-action" && method == "POST")
+    {
+        let value = if method == "GET" {
+            inventory.get(profile, e)
+        } else {
+            storage_inventory::action(profile,&body).unwrap_or_else(|e|serde_json::json!({"result":"error","code":"file_action","message":e.to_string()}))
+        };
+        return respond(
+            s,
+            "200 OK",
+            "application/json; charset=utf-8",
+            &serde_json::to_vec(&value)?,
+        );
+    }
     if (path == "/api/backup-settings" && matches!(method, "GET" | "POST"))
         || (path == "/api/backup-folder" && method == "POST")
     {
@@ -148,13 +176,21 @@ fn handle(
             &serde_json::to_vec(&value)?,
         );
     }
-    if path == "/api/presentation-settings" && matches!(method, "GET" | "POST") {
-        let result = if method == "GET" {
-            presentation_settings::get(profile)
-        } else {
-            presentation_settings::save(profile, &body)
+    if matches!(
+        path,
+        "/api/presentation-settings" | "/api/chart-workspace" | "/api/chart-annotations"
+    ) && matches!(method, "GET" | "POST")
+    {
+        let result = match (path, method) {
+            ("/api/presentation-settings", "GET") => presentation_settings::get(profile),
+            ("/api/presentation-settings", _) => presentation_settings::save(profile, &body),
+            ("/api/chart-workspace", "GET") => presentation_settings::get_workspace(profile),
+            ("/api/chart-workspace", _) => presentation_settings::save_workspace(profile, &body),
+            ("/api/chart-annotations", "GET") => chart_annotations::get(profile),
+            _ => chart_annotations::save(profile, e, &body),
         };
-        let value = result.unwrap_or_else(|e| serde_json::json!({"result":"error","code":"presentation_settings","message":e.to_string()}));
+        let value =
+            result.unwrap_or_else(|error| profile_files::error(error, "presentation_settings"));
         return respond(
             s,
             "200 OK",
@@ -296,6 +332,7 @@ fn run() -> io::Result<()> {
         }
     });
     let mut workers: Vec<thread::JoinHandle<()>> = vec![];
+    let inventory = storage_inventory::Cache::default();
     while !stop.load(Ordering::Acquire) {
         workers.retain(|w| !w.is_finished());
         match listener.accept() {
@@ -305,8 +342,17 @@ fn run() -> io::Result<()> {
                 let host = host.clone();
                 let profile = profile.clone();
                 let stopping = stop.clone();
+                let inventory = inventory.clone();
                 workers.push(thread::spawn(move || {
-                    if let Err(error) = handle(&mut stream, &e, &key, &host, &profile, &stopping) {
+                    if let Err(error) = handle(
+                        &mut stream,
+                        &e,
+                        &key,
+                        &host,
+                        &profile,
+                        &stopping,
+                        &inventory,
+                    ) {
                         let _ = respond(
                             &mut stream,
                             "400 Bad Request",
@@ -378,6 +424,7 @@ mod tests {
                 &address.to_string(),
                 std::path::Path::new("."),
                 &AtomicBool::new(false),
+                &storage_inventory::Cache::default(),
             )
         });
         let mut client = TcpStream::connect(address).unwrap();
@@ -425,6 +472,7 @@ mod tests {
                     &address.to_string(),
                     std::path::Path::new("."),
                     &AtomicBool::new(false),
+                    &storage_inventory::Cache::default(),
                 )
                 .unwrap();
             });

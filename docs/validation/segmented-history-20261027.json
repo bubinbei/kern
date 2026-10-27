@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "passed": true,
+  "stage": "A01",
+  "date": "2026-10-27T14:26:05+04:00",
+  "checks": [
+    "Tiny persisted limit rotates repeatedly with interpreter and writers behind; acknowledged input continues",
+    "Interpreter, backup and CSV catch up across segment boundaries; Python CRC/input/formula oracle agrees with every saved event",
+    "Forced core termination during rotating ingestion preserves every acknowledged input; restart accepts a new source session; sealed files remain byte-identical",
+    "CSV commit CRCs have no duplicate rows; offline full check/dump and restore beyond one segment exactly match the independent JSONL reader",
+    "Missing referenced segment and corrupted manifest fail closed without replacing the source"
+  ],
+  "segments": 275,
+  "restored_segments": 274,
+  "acknowledged_batches": 132,
+  "backup_events": 274,
+  "csv_rows": 132,
+  "source_sha256": "91b48e43b32e1bb94f079a78372c544d8786dbf8ddbcb0558494720e69e89eee",
+  "source_scope": [
+    "crates/core/src/desktop.rs",
+    "crates/core/src/main.rs",
+    "crates/core/src/server.rs",
+    "crates/engine/src/calibration.rs",
+    "crates/engine/src/journal.rs",
+    "crates/engine/src/journal_tests.rs",
+    "crates/engine/src/lib.rs",
+    "crates/engine/src/processing.rs",
+    "crates/engine/src/state.rs",
+    "crates/engine/src/storage/segments.rs",
+    "crates/engine/src/storage.rs",
+    "crates/shell/Cargo.toml",
+    "crates/shell/src/health.rs"
+  ],
+  "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+  "binary_sha256": {
+    "kern-core": "49a1dbb464d9176577a5933de578c813aa70eae2f2e0553a314255cf5c115e60",
+    "kern-processor": "e1e5a1add054f840ff5612c9e9ad8fa10f669e1931f69110bbc89cc0a80ac511",
+    "kern-recorder": "6e88f78f0eb1d58b56d468a1110e3f81af751adc5e95f46b55b9bcc9ce35b6f6",
+    "kern-shell": "6f18faee2f654b4e1cd9af452bf6ed4d85bb86a42724053fb3cab2016d3a581f"
+  },
+  "not_checked": [
+    "Production profile/dist/COM",
+    "Physical power loss",
+    "Weak hardware/endurance",
+    "Automatic retention/deletion",
+    "Coordinated drain and retention watermarks for deletion",
+    "All sealed event CRCs on every fast startup (use offline full check)",
+    "Actual 4 GiB physical fill; rotation logic exercised at 64 KiB target"
+  ],
+  "tested_source_sha256": "811f0deae93e03821bbca411d744b0af5c0eeb441a5845cb7846add700afd85f",
+  "source_normalization_after_validation": {
+    "file": "crates/shell/Cargo.toml",
+    "change": "Removed one empty final line only; reconstruct tested source by adding one LF. Locked release rebuild completed, all executable hashes unchanged."
+  },
+  "quality_checks": {
+    "rust_tests": 72,
+    "python_tests": 13,
+    "fmt": true,
+    "clippy_all_targets_deny_warnings": true,
+    "release_workspace_locked": true,
+    "fixture_and_packager_python_syntax": true
+  },
+  "fault_boundaries": [
+    "checkpoint synced before numbered file",
+    "numbered checkpoint before sealing old file",
+    "old file closed before manifest",
+    "immediately before manifest publication",
+    "manifest activation before next event"
+  ],
+  "regressions": {
+    "hourly_v2": 7,
+    "ui_registry": 9,
+    "prototype": 6,
+    "kjn": 18
+  },
+  "oracle": "Independent Python ingest records and linear calibration formula, JSONL/CSV commit CRCs; exact offline dump/restore comparison. redb pages are read through redb, not independently decoded by Python.",
+  "unit_coverage": [
+    "Five rotation-failure boundaries and verified empty-orphan retry",
+    "Continuous global event/raw positions and read-only sealed files",
+    "Legacy read inspection does not adopt/create manifest",
+    "Foreign collection/segment identity refusal and immutable segment number",
+    "Cross-segment plot equivalence including time reversal and missing values",
+    "Total primary bytes across all manifest files"
+  ]
+}

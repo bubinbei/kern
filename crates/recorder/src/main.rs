@@ -64,6 +64,25 @@ fn run() -> io::Result<()> {
         file.sync_all()?;
     }
     let endpoint = load_endpoint(&profile)?;
+    let mut report = kern_backup::WriterStatus {
+        pid: std::process::id(),
+        core_pid: endpoint.pid,
+        file: fs::canonicalize(&path)?.to_string_lossy().into_owned(),
+        position: cursor,
+        archive_root: fs::canonicalize(&folder)?.to_string_lossy().into_owned(),
+        layout: "csv".into(),
+        ..Default::default()
+    };
+    let publish = |file: &File, report: &mut kern_backup::WriterStatus| -> io::Result<()> {
+        report.updated_unix_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(io::Error::other)?
+            .as_millis() as u64;
+        report.bytes = file.metadata()?.len();
+        kern_backup::atomic_json(&profile.join("csv-status.json"), report, false)
+    };
+    // Status failure must not stop or relabel durable CSV output.
+    let _ = publish(&file, &mut report);
     let stop = Arc::new(AtomicBool::new(false));
     let input = stop.clone();
     thread::spawn(move || {
@@ -74,59 +93,76 @@ fn run() -> io::Result<()> {
             }
         }
     });
-    while !stop.load(Ordering::Acquire) {
-        let response = call(&endpoint, Request::History { after: cursor })?;
-        let Reply::History { events, .. } = response else {
-            return Err(io::Error::other(format!(
-                "History unavailable: {response:?}"
-            )));
-        };
-        let empty = events.is_empty();
-        for event in events {
-            let mut payload = Vec::new();
-            if mode == "backup" {
-                serde_json::to_writer(&mut payload, &event)?;
-                payload.push(b'\n');
-            } else if event.data["event"] == "parameters_stored" {
-                let b = &event.data["batch"];
-                for v in b["values"]
-                    .as_array()
-                    .ok_or_else(|| io::Error::other("Invalid result record"))?
-                {
-                    writeln!(
-                        payload,
-                        "{},{},{},{},{},{},{},{},{},{}",
-                        event.sequence,
-                        b["raw_event"],
-                        b["source"],
-                        b["source_session"],
-                        b["measured_unix_ms"],
-                        b["received_unix_ms"],
-                        b["revision"],
-                        v["id"],
-                        v["value"]
-                            .as_f64()
-                            .map(|v| v.to_string())
-                            .unwrap_or_default(),
-                        v["quality"]
-                    )?;
+    let result = (|| -> io::Result<()> {
+        while !stop.load(Ordering::Acquire) {
+            let response = call(&endpoint, Request::History { after: cursor })?;
+            let Reply::History {
+                events, through, ..
+            } = response
+            else {
+                return Err(io::Error::other(format!(
+                    "History unavailable: {response:?}"
+                )));
+            };
+            let empty = events.is_empty();
+            for event in events {
+                let mut payload = Vec::new();
+                if mode == "backup" {
+                    serde_json::to_writer(&mut payload, &event)?;
+                    payload.push(b'\n');
+                } else if event.data["event"] == "parameters_stored" {
+                    let b = &event.data["batch"];
+                    for v in b["values"]
+                        .as_array()
+                        .ok_or_else(|| io::Error::other("Invalid result record"))?
+                    {
+                        writeln!(
+                            payload,
+                            "{},{},{},{},{},{},{},{},{},{}",
+                            event.sequence,
+                            b["raw_event"],
+                            b["source"],
+                            b["source_session"],
+                            b["measured_unix_ms"],
+                            b["received_unix_ms"],
+                            b["revision"],
+                            v["id"],
+                            v["value"]
+                                .as_f64()
+                                .map(|v| v.to_string())
+                                .unwrap_or_default(),
+                            v["quality"]
+                        )?;
+                    }
                 }
+                let crc = crc32fast::hash(&payload);
+                file.write_all(&payload)?;
+                if mode == "csv" {
+                    writeln!(file, "#commit,{},{}", event.sequence, crc)?;
+                } else {
+                    writeln!(file, "{{\"_commit\":{},\"crc32\":{}}}", event.sequence, crc)?;
+                }
+                cursor = event.sequence;
             }
-            let crc = crc32fast::hash(&payload);
-            file.write_all(&payload)?;
-            if mode == "csv" {
-                writeln!(file, "#commit,{},{}", event.sequence, crc)?;
-            } else {
-                writeln!(file, "{{\"_commit\":{},\"crc32\":{}}}", event.sequence, crc)?;
+            if !empty {
+                file.sync_all()?;
             }
-            cursor = event.sequence;
+            report.position = cursor;
+            report.through = through;
+            let _ = publish(&file, &mut report);
+            thread::sleep(Duration::from_millis(500));
         }
-        if !empty {
-            file.sync_all()?;
-        }
-        thread::sleep(Duration::from_millis(500));
-    }
-    file.sync_all()
+        file.sync_all()
+    })();
+    report.error = Some(
+        result
+            .as_ref()
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_else(|| "Recorder stopped".into()),
+    );
+    let _ = publish(&file, &mut report);
+    result
 }
 fn recover(file: &mut File, mode: &str) -> io::Result<(u64, u64)> {
     let mut reader = BufReader::new(file);

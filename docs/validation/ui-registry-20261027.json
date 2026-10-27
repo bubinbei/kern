@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "passed": true,
+  "date": "2026-10-27T12:22:39+04:00",
+  "stage": "U3",
+  "browser": {
+    "passed": true,
+    "checks": [
+      "One registry supplies installed screens, settings and contextual menu; absent IM2480 has no tab",
+      "Backup, CSV and required shell have their own screens/settings; navigation never starts or stops a process",
+      "Installing a known module adds both entries; stopped/failed processes keep diagnostics and require an explicit control action",
+      "A failed IM screen is contained and explicitly recoverable; inactive screens stop their polling/rendering",
+      "Renderer and settings faults remain within their module; neighboring screens/forms and raw ingestion continue",
+      "Package removal never drops an open settings draft; reappearance permits saving the same draft with U1 guards",
+      "Unknown plugin metadata gets a text-only diagnostics adapter; malformed catalog retains the last known registry and never loads external UI code",
+      "Repeated activation has bounded timers; dispose releases the renderer without deleting saved workspace; controls fit at 1280x720",
+      "Initial catalog failure is reported as unknown, without fake installed/running states or process controls"
+    ],
+    "page_errors": [],
+    "process_controls": [
+      {
+        "id": "im2480",
+        "action": "start"
+      }
+    ],
+    "hardware_ports_used": false
+  },
+  "continuous_raw_batches": 100,
+  "source_sha256": "1ac979c227f2719cf7bca8f705bebd508210cc8b1fbbf7b03d602b472e36cd89",
+  "source_scope": [
+    "crates/charts/src/backup_settings.rs",
+    "crates/charts/src/chart_annotations.rs",
+    "crates/charts/src/im2480_web.rs",
+    "crates/charts/src/main.rs",
+    "crates/charts/src/parameter_library.rs",
+    "crates/charts/src/presentation_settings.rs",
+    "crates/charts/src/profile_files.rs",
+    "crates/charts/web/app-health.js",
+    "crates/charts/web/app-settings.js",
+    "crates/charts/web/app-workspace.js",
+    "crates/charts/web/app.css",
+    "crates/charts/web/app.js",
+    "crates/charts/web/im2480.js",
+    "crates/charts/web/index.html",
+    "crates/charts/web/parameter-catalog.js",
+    "crates/charts/web/parameter-library.js",
+    "crates/charts/web/parameter-settings.js",
+    "crates/charts/web/ui-registry.js"
+  ],
+  "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+  "binary_sha256": "d030928146c4fe3863ddb16d5aea92f159cdcb4eb51cf02791a948eca4c6ae20",
+  "fault_method": "Browser API simulation for catalog/process states/control and screen/settings faults; real isolated core/processor/backup and settings saves. No COM access or real device/process start by simulated UI control.",
+  "not_checked": [
+    "Production profile modification or restart",
+    "Real disk failure/power loss",
+    "Remaining UI stages after U3",
+    "Weak hardware/GPU/endurance",
+    "Infinite loop containment in a shared JS thread",
+    "External UI SDK/hot module loading",
+    "UI host extraction U6",
+    "Primary database rotation A01"
+  ],
+  "checks": {
+    "rust_tests": 65,
+    "python_tests": 13,
+    "fmt": true,
+    "clippy_all_targets_deny_warnings": true,
+    "charts_release_locked": true,
+    "javascript_syntax_files": 10
+  },
+  "regressions": {
+    "U0": {
+      "groups": 6,
+      "raw_batches": 106
+    },
+    "U1": {
+      "groups": 10,
+      "raw_batches": 461
+    },
+    "U2": {
+      "groups": 13,
+      "host_restart_raw_batches": 121
+    },
+    "editor": {
+      "groups": 28,
+      "chart_groups": 9
+    },
+    "backup": {
+      "groups": 8,
+      "hardware_ports_used": false
+    }
+  },
+  "baseline_unchanged": [
+    "Core/IM2480 protocol/calibration math/backup formats and cadence",
+    "Profile settings schemas introduced by U1/U2",
+    "Working dist and production profile"
+  ],
+  "lifecycle_regression_fixed": "The first U3 implementation failed the existing return-to-live/tab-switch assertion; deactivation now settles offsetTarget/historyAnchor and cancels pending animation/data fetch."
+}

@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "passed": true,
+  "stage": "U2",
+  "date": "2026-10-27T02:15:14+04:00",
+  "phases": [
+    {
+      "passed": true,
+      "phase": "prepare",
+      "checks": [
+        "v1 gradients survive v2 migration; track composition/order/widths and display options are durably saved",
+        "A flag is verified against committed plot data and saved outside browser storage"
+      ],
+      "page_errors": []
+    },
+    {
+      "passed": true,
+      "phase": "host-restart",
+      "checks": [
+        "Workspace and flags survive host-restart in a fresh browser context; scrolling starts in live mode",
+        "Temporarily missing parameters retain their position and widths without replacing the workspace",
+        "Workspace autosave and U1 appearance draft/save use independent revisions in the same file",
+        "Two-window autosave conflicts retain the local draft and require an explicit reload or overwrite",
+        "Failed workspace writes remain visible and retry without losing the selected view",
+        "A lost workspace POST response is reconciled by GET without a duplicate write",
+        "An explicitly empty layout survives reload without silently adding six default tracks",
+        "Failed flag writes stay visible without optimistic saved flags; deletion/addition is durable and forged anchors are rejected"
+      ],
+      "page_errors": []
+    },
+    {
+      "passed": true,
+      "phase": "core-restart",
+      "checks": [
+        "Workspace and flags survive core-restart in a fresh browser context; scrolling starts in live mode",
+        "Malformed localStorage cannot prevent startup; explicit legacy import verifies anchors and preserves the original browser data",
+        "New persistence endpoints require the presentation key"
+      ],
+      "page_errors": []
+    }
+  ],
+  "host_restart_raw_batches": 128,
+  "binary_sha256": "be5714c8a30c92a5d7c79eacbe1532cf3ee33354965bdabe4176f994dbee1e92",
+  "source_sha256": "cb1f454105b2abe99dcb9052e5f69980b78b480b602b232a4e7efc60dfedb501",
+  "source_scope": [
+    "crates/charts/src/backup_settings.rs",
+    "crates/charts/src/chart_annotations.rs",
+    "crates/charts/src/im2480_web.rs",
+    "crates/charts/src/main.rs",
+    "crates/charts/src/parameter_library.rs",
+    "crates/charts/src/presentation_settings.rs",
+    "crates/charts/src/profile_files.rs",
+    "crates/charts/web/app-health.js",
+    "crates/charts/web/app-settings.js",
+    "crates/charts/web/app-workspace.js",
+    "crates/charts/web/app.css",
+    "crates/charts/web/app.js",
+    "crates/charts/web/im2480.js",
+    "crates/charts/web/index.html",
+    "crates/charts/web/parameter-catalog.js",
+    "crates/charts/web/parameter-library.js",
+    "crates/charts/web/parameter-settings.js"
+  ],
+  "source_hash_method": "Sorted listed paths, UTF-8 path + NUL + file bytes normalized CRLF to LF",
+  "not_checked": [
+    "Production profile/COM/dist",
+    "Power loss",
+    "Weak hardware/GPU/endurance",
+    "U3-U7/A01"
+  ],
+  "regressions": {
+    "U0": {
+      "groups": 6,
+      "raw_batches": 113,
+      "binary_sha256": "be5714c8a30c92a5d7c79eacbe1532cf3ee33354965bdabe4176f994dbee1e92"
+    },
+    "U1": {
+      "groups": 10,
+      "raw_batches": 452,
+      "binary_sha256": "be5714c8a30c92a5d7c79eacbe1532cf3ee33354965bdabe4176f994dbee1e92"
+    },
+    "parameter_editor": {
+      "groups": 28,
+      "chart_groups": 9,
+      "binary_sha256": "be5714c8a30c92a5d7c79eacbe1532cf3ee33354965bdabe4176f994dbee1e92"
+    },
+    "backup": {
+      "groups": 8,
+      "hardware_ports_used": false
+    }
+  },
+  "checks": {
+    "rust_tests": 65,
+    "python_tests": 13,
+    "fmt": true,
+    "clippy_all_targets_deny_warnings": true,
+    "charts_release_locked": true,
+    "javascript_syntax": true
+  },
+  "unit_coverage": [
+    "v1 read is nonmutating; successful save upgrades without losing gradients",
+    "Independent scope revisions and a common nonblocking file lock",
+    "Unknown/corrupt document is preserved; invalid bounds/duplicate IDs are rejected",
+    "Exact u64 raw strings including values above JS safe integer; 80 accepted and 81 refused",
+    "Profile mismatch and failed anchor validation leave existing annotations unchanged",
+    "Existing backup settings remain readable while a writer holds its settings lock"
+  ],
+  "regression_before_fix": {
+    "observed": true,
+    "failure": "New persistence browser fixture fails: workspaceState is not defined",
+    "runtime": "U1 release before U2 implementation"
+  },
+  "fault_method": "Real isolated profile saves/restarts; browser API fault injection for failed/lost writes. No physical disk fault.",
+  "baseline_unchanged": [
+    "Core/protocol/processor raw and calibration algorithms",
+    "Backup hourly-v2, ten-second parameter cadence and COM configuration",
+    "Working profile and dist"
+  ]
+}

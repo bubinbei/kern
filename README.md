@@ -21,7 +21,7 @@ The first core slice 0.1.0 and a separate native Windows shell with menus, setti
 | System shell | Mandatory separate process: menus, settings and status |
 | Charts | Replaceable presentation; rendering load does not set acquisition frequency |
 
-**Status: first end-to-end pre-alpha prototype.** 33 Rust tests, independent calibration/CSV/backup checks, browser interactions and managed restart of a stalled interpreter; emulator acquisition covers 30 channels and six parameters. Physical devices, low-end PCs, endurance and a general SDK are not accepted yet. [Packages and supervision](docs/en/PLUGINS.md).
+**Status: first end-to-end pre-alpha prototype.** On 26 October 2026, 60 Rust tests and 13 tooling tests passed again; previous process and browser checks are documented in the [reports](docs/en/CORE_VALIDATION.md). Physical devices, low-end PCs, endurance and a general SDK are not accepted yet. [Audit and immediate risks](docs/en/AUDIT_2026-10-26.md) · [Screen and settings persistence repair plan](docs/en/UI_STATE_REPAIR_PLAN.md) · [Packages and supervision](docs/en/PLUGINS.md).
 
 Build: `cargo build --workspace --release --locked`. Run `target/release/kern-core.exe serve --profile runtime/first-test`, then `target/release/kern-demo.exe --profile runtime/first-test` in another window. `python tools/package_core.py` creates a local bundle with CMD launchers in `dist/Kern-Core-0.1.0/`.
 

@@ -1,5 +1,10 @@
 # KERN core: a guide without specialist prerequisites
 
+For measurement, backup, settings and log locations, size/acknowledged-position explanations and Explorer actions, see [Data and files](DATA_FILES.md). Inventory neither replaces backup nor creates a consistent portable copy.
+
+After A01, primary redb history uses segments without automatic deletion. What A01 means, the former 4 GiB stoppage, checkpoints/restart and full-profile transfer are explained in [the lifecycle guide/contract](STORAGE_LIFECYCLE.md). This stage does not update the working bundle; the earlier KJN description below retains its scope.
+
+
 Version 0.1.0 provides a command-line core, a separate synthetic source and a native Windows shell with menus/settings/package management. The first COM source [im2480](IM2480.md) is connected. The first end-to-end prototype adds redb, a calibration interpreter, uPlot charts, CSV and backup: [launch and contract](PROTOTYPE.md). The explanation below retains the basic raw/KJN slice; physical hardware is not accepted yet. [Verified results and limits](CORE_VALIDATION.md).
 
 ## What the core is

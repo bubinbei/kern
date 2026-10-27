@@ -44,7 +44,7 @@ function renderParameterCatalog(){
  renderCatalogSelection();
 }
 async function focusParameterCatalog(){
- if(tab!=='calibration')$('nav [data-tab=calibration]').click();
+ if(tab!=='calibration')await navigateUI('calibration');
  try{if(!parameterLibrary){await loadParameterLibrary();renderMaps();}$('#catalogSearch').focus();}catch(e){$('#catalogError').textContent=e.message;}
 }
 function setupParameterCatalog(){

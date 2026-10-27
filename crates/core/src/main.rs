@@ -29,15 +29,21 @@ fn execute() -> io::Result<()> {
         return Ok(());
     }
     let allowed = match command {
-        "serve" => vec!["--profile", "--listen", "--storage"],
-        "run" => vec!["--profile", "--listen", "--plugins", "--storage"],
+        "serve" => vec!["--profile", "--listen", "--storage", "--segment-bytes"],
+        "run" => vec![
+            "--profile",
+            "--listen",
+            "--plugins",
+            "--storage",
+            "--segment-bytes",
+        ],
         "status" | "snapshot" | "stop" | "check" | "dump" | "plugins" | "shell" => {
             vec!["--profile"]
         }
         "settings" => vec!["--profile", "--expect-revision", "--stale-ms"],
         "close" => vec!["--profile", "--source", "--session"],
         "recover" => vec!["--profile", "--output"],
-        "restore" => vec!["--profile", "--input"],
+        "restore" => vec!["--profile", "--input", "--segment-bytes"],
         "backup-info" => vec!["--input"],
         _ => return Err(io::Error::other("Unknown command; run kern-core help")),
     };
@@ -56,6 +62,11 @@ fn execute() -> io::Result<()> {
         return Ok(());
     }
     let profile = PathBuf::from(argument(&args, "--profile")?);
+    let segment_bytes = args
+        .windows(2)
+        .find(|v| v[0] == "--segment-bytes")
+        .map(|v| v[1].parse::<u64>().map_err(io::Error::other))
+        .transpose()?;
     match command {
         "serve" | "run" => {
             let address: SocketAddr = args
@@ -83,7 +94,10 @@ fn execute() -> io::Result<()> {
             if !matches!(backend, "kjn" | "redb") {
                 return Err(io::Error::other("storage must be kjn or redb"));
             }
-            server::serve(&profile, address, plugins, backend == "redb")
+            if segment_bytes.is_some() && backend != "redb" {
+                return Err(io::Error::other("--segment-bytes requires redb"));
+            }
+            server::serve(&profile, address, plugins, backend == "redb", segment_bytes)
         }
         "check" | "dump" => {
             let _lock = existing_profile(&profile)?;
@@ -132,7 +146,11 @@ fn execute() -> io::Result<()> {
             Ok(())
         }
         "recover" => recover(&profile, Path::new(&argument(&args, "--output")?)),
-        "restore" => restore(&profile, Path::new(&argument(&args, "--input")?)),
+        "restore" => restore(
+            &profile,
+            Path::new(&argument(&args, "--input")?),
+            segment_bytes,
+        ),
         "status" | "snapshot" | "stop" | "settings" | "close" | "plugins" | "shell" => {
             let endpoint = load_endpoint(&profile)?;
             let request = match command {
@@ -211,7 +229,7 @@ fn existing_profile(profile: &Path) -> io::Result<ProfileLock> {
     }
     ProfileLock::acquire(profile)
 }
-fn restore(profile: &Path, input: &Path) -> io::Result<()> {
+fn restore(profile: &Path, input: &Path, segment_bytes: Option<u64>) -> io::Result<()> {
     use std::io::{BufRead, Read};
     if profile.exists() {
         return Err(io::Error::other("Restore profile must be a NEW directory"));
@@ -220,7 +238,7 @@ fn restore(profile: &Path, input: &Path) -> io::Result<()> {
     let _lock = ProfileLock::acquire(profile)?;
     let marker = profile.join("import-incomplete");
     std::fs::write(&marker, b"Restore is not complete")?;
-    let store = kern_engine::storage::RedbStore::open(profile, true)?;
+    let store = kern_engine::storage::RedbStore::open_with_limit(profile, true, segment_bytes)?;
     if kern_backup::timed::is_v2(input)? {
         let files = kern_backup::timed::files(input)?;
         let mut previous: Option<State> = None;
@@ -327,13 +345,15 @@ fn restore(profile: &Path, input: &Path) -> io::Result<()> {
 fn help() {
     println!(
         "KERN core 0.1.0 — synthetic/headless foundation\n\
-      serve --profile PATH [--listen 127.0.0.1:PORT]\n\
-      run --profile PATH [--plugins PATH] (required native desktop shell)\n\
+      serve --profile PATH [--listen 127.0.0.1:PORT] [--storage kjn|redb] [--segment-bytes N]\n\
+      run --profile PATH [--plugins PATH] [--storage redb] [--segment-bytes N] (required native desktop shell)\n\
       status|snapshot|stop --profile PATH\n\
       settings --profile PATH --expect-revision N --stale-ms 2000\n\
       close --profile PATH --source ID --session N\n\
       check|dump --profile PATH (offline; dump emits JSON Lines)\n\
-      recover --profile PATH --output NEW_PATH (offline; intact prefix only)"
+      recover --profile PATH --output NEW_PATH (offline; intact prefix only)\n\
+      restore --profile NEW_PATH --input BACKUP [--segment-bytes N] (offline; preserves original event IDs)\n\
+      redb segment default: 4294967296 bytes; 65536..4294967296, persisted in history-manifest.json; never deletes old segments"
     );
 }
 fn main() -> ExitCode {

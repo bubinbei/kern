@@ -141,6 +141,7 @@ pub fn serve(
     address: SocketAddr,
     plugins: Option<PathBuf>,
     use_redb: bool,
+    segment_bytes: Option<u64>,
 ) -> io::Result<()> {
     if !address.ip().is_loopback() {
         return Err(io::Error::other("Only loopback IPC is supported"));
@@ -172,7 +173,7 @@ pub fn serve(
         }
     }
     let store = use_redb
-        .then(|| RedbStore::open(profile, true))
+        .then(|| RedbStore::open_with_limit(profile, true, segment_bytes))
         .transpose()?;
     let report = scan(profile, false, |seq, event| state.apply(seq, &event, false))?;
     let mut journal = if let Some(s) = &store {

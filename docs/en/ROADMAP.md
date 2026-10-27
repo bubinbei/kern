@@ -1,5 +1,17 @@
 # Stages and acceptance
 
+U4 completed on 2026-10-27: [file inventory/bridge](DATA_FILES.md), [report](../validation/file-inventory-20261027.json). Next UI stage: **U5 startup/profile migration**, followed by U6 host extraction and U7 delivery. Working dist remains unchanged; earlier stage results below are historical.
+
+## Stabilization priority following the 26 October 2026 audit
+
+The [prototype audit](AUDIT_2026-10-26.md) retains Rust/redb/uPlot, but prioritizes A01 primary-database rotation and restore beyond one segment, A02 honest recording-failure display, then [U0–U7: settings, persistent layouts, plugin screens and file inventory](UI_STATE_REPAIR_PLAN.md), coordinated drain and archive compatibility. At the read-only inspection, the working database had reached 4 GiB and the core reported stopped acquisition. The audit changed no runtime code; recommendations are not implemented features.
+
+The next implementer starts with the first unfinished instruction stage, verifies persistence after restart on a synthetic profile and keeps UI refactoring separate from archive-format changes. Then measure the whole application including browser on J4125 and run 72-hour acceptance. Existing C/R/N stages below retain their criteria; this refines the immediate work order.
+
+U0 was implemented on 2026-10-27 in source and the validated release binary: [report](../validation/ui-health-20261027.json). U1 is also complete: [forms/drafts](../validation/settings-forms-20261027.json). U2 is complete: [workspace/flags and restarts](../validation/chart-workspace-20261027.json). U3 is complete: [one UI registry](../validation/ui-registry-20261027.json). U4 is also complete (files, sizes and Explorer); the working bundle has not been updated. After U3, A01 first implements [segments/checkpoints/restore without deletion](STORAGE_LIFECYCLE.md), with [acceptance](../validation/segmented-history-20261027.json). Working deployment, retention/deletion, coordinated drain and U5–U7 remain outstanding.
+
+## Overall stages
+
 Target plan; current completion and limits are in [CORE_VALIDATION](CORE_VALIDATION.md). The first C0–C1 raw slice and selected C2 checks are implemented on Windows 11; target Windows 10 is not accepted. Each extension repeats the shared fault regression. Start with an isolated synthetic profile; do not touch real instruments or working data without a separate task.
 
 The approved redb/uPlot implementation order is **R1 storage/raw → R2 offline import → R3 maps/interpreter/replay → R4 API/uPlot prototype → R5 writers/backup → R6 low-end hardware and integration**. This refines C2–C6 rather than replacing completed checks. The first end-to-end [prototype](PROTOTYPE.md) connects selected R1/R3/R4/R5 parts; R2, writer periods, endurance/hardware acceptance and full C2 remain ahead. Three-dataset contracts and per-step acceptance: [STORAGE_CHARTS_PLAN](STORAGE_CHARTS_PLAN.md).

@@ -22,14 +22,14 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
   await page.locator('#appSettingsButton').click();await page.waitForSelector('#appearance-tile_left');
   assert(await page.locator('[data-settings-section=charts]').evaluate(e=>e.classList.contains('active')));
   await setAppearance('tile_left',31);await setAppearance('tile_right',80);await setAppearance('tile_overall',75);await page.locator('#saveAppSettings').click();
-  await page.waitForFunction(()=>document.querySelector('#appearanceError').textContent==='Сохранено');
+  await page.waitForFunction(()=>document.querySelector('#appearanceError').textContent.includes('графиков сохранены'));
   const savedAppearance=await page.evaluate(()=>api('presentation-settings'));assert.equal(savedAppearance.revision,1);assert.equal(savedAppearance.charts.tile_left,31);
   const forbidden=await page.evaluate(async()=>{const r=await fetch('/api/presentation-settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_revision:1,charts:{tile_left:0,tile_right:0,tile_overall:0}})});return r.status});assert.equal(forbidden,403);
   const invalidAppearance=await page.evaluate(async()=>{try{await api('presentation-settings',{expected_revision:1,charts:{tile_left:101,tile_right:0,tile_overall:100}});return false}catch{return true}});assert(invalidAppearance);
   await page.evaluate(async()=>{const value=await api('presentation-settings');await api('presentation-settings',{expected_revision:value.revision,charts:{...value.charts,tile_right:90}})});
   await setAppearance('tile_left',67);await page.locator('#saveAppSettings').click();await page.waitForFunction(()=>document.querySelector('#appearanceError').textContent.includes('другом окне'));
   assert.equal(await page.locator('#appearance-tile_left').inputValue(),'67');
-  await page.locator('#reloadAppSettings').click();await page.waitForFunction(()=>document.querySelector('#appearance-tile_right').value==='90');
+  await page.locator('#reloadAppSettings').click();await page.locator('#settingsUnsaved-discard').click();await page.waitForFunction(()=>document.querySelector('#appearance-tile_right').value==='90');
   await page.locator('#cancelAppSettings').click();await page.reload();await page.waitForFunction(()=>appearanceSaved.revision===2&&chartAppearance.tile_right===90);
   await page.locator('#appSettingsButton').click();await page.waitForSelector('#appearance-tile_left');
   await page.setViewportSize({width:1280,height:720});await page.waitForTimeout(80);
@@ -64,6 +64,8 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
    return {colors:colors.size,overlap,opaque,hundred_draws_ms:elapsed,cached_gradients_during_scroll:7,resize_rebuilds_cache:true,dash_css_pixels:[5,5],adjacent_track_pixel_contrasts:contrasts};
   });
   assert(tiles.colors>=5&&tiles.overlap>100&&tiles.opaque);
+  // Measure only the scroll interaction; setup may include guarded dialogs.
+  plotRequests.length=0;
   const area=page.locator('.plot').first();await area.hover();
   await page.mouse.wheel(0,-120);
   const motion=[];for(let i=0;i<8;i++){await page.waitForTimeout(45);motion.push(await page.evaluate(()=>offset));}

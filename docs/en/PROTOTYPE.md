@@ -47,11 +47,11 @@ The parameter panel cycles between expanded, single-line and hidden modes. The c
 
 | File under profile `data/prototype` | Contents |
 |---|---|
-| `measurements.redb` | Authoritative events, original values, map revisions/activations, results, positions and indexes |
+| `measurements.redb` + `history-manifest.json` + `history/*.redb` | Authoritative events, original values, map revisions/activations, results, positions and indexes |
 | `exports/parameters.csv` | Open working CSV: time, input/result, source/session, revision, ID, value and quality |
 | `backup/hourly-v2/YYYY-MM-DD/*.kbk` and active `.tail` | All inputs, 10s parameters, result checks, maps/context; legacy JSONL/KBK v1 remains readable separately: [BACKUP](BACKUP.md) |
 
-redb uses `Durability::Immediate`, a separate writer and a 16 MiB cache. The prototype stops intake explicitly when the database file reaches 4 GiB; this is a coarse guard, not finished quotas/rotation. Page allocation/reservation may cross the threshold within one transaction. Physically failed storage cannot guarantee recording.
+redb uses `Durability::Immediate`, a separate writer and a 16 MiB active-file cache. A01 adds `history-manifest.json` and `history/segment-00000002.redb` onward: 4 GiB now triggers a new segment rather than stopping the collection. Allocation may cross the threshold in one transaction. Old segments remain; backlog uses the cross-segment API and startup uses the active checkpoint. Format, adoption, limits and full-profile transfer: [STORAGE_LIFECYCLE](STORAGE_LIFECYCLE.md). This is a new source/release slice; working dist is not updated. Physically failed/full storage cannot guarantee recording.
 
 CSV and backup are separate processes with their own commit markers. CSV lines starting `#commit,...` are administrative and should be skipped by ordinary readers. The current Windows writer locks its file exclusively; open CSV in an external program after stopping that plugin. On startup, an unfinished tail is preserved separately before truncating the consumer's own file to its committed boundary. CRC corruption in a complete block is not hidden by truncation. Ordinary/fast periods are not implemented: CSV records every result, including quality. Backup in the same profile does not protect against device failure.
 

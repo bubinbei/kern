@@ -1,5 +1,8 @@
 # Current core 0.1 technical contract
 
+After A01, primary redb history uses segments without automatic deletion. What A01 means, the former 4 GiB stoppage, checkpoints/restart and full-profile transfer are explained in [the lifecycle guide/contract](STORAGE_LIFECYCLE.md). This stage does not update the working bundle; the earlier KJN description below retains its scope.
+
+
 graph-v1 maps, providers, quality reasons and processing_context at a committed position are now supported. Old map/sample serialization is preserved; graph events require matching new components. Calculation contract/bounds: [PARAMETERS](PARAMETERS.md).
 
 This document retains the basic raw/KJN contract. See [PROTOTYPE](PROTOTYPE.md) for redb, maps, results, the local host and independent consumers; the older contract does not describe every new capability.

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "passed": true,
+  "date": "2026-10-27T01:32:30+04:00",
+  "stage": "U1",
+  "browser": {
+    "passed": true,
+    "checks": [
+      "Dirty section switch offers save/discard/stay; discard rolls back preview without a disk write",
+      "Save affects only the selected owner; navigation saves that owner before switching",
+      "Close, Escape, contextual entry, external tab and programmatic links preserve drafts; explicit Cancel restores saved values",
+      "Two-window conflict never overwrites another save; reload requires explicit draft discard",
+      "A lost successful response is verified by GET without a second POST; a failed save preserves the draft and blocks departure",
+      "Backup polling preserves edits; saved/applied/error/unknown/stopped states remain distinct",
+      "An old in-flight backup GET cannot replace a newly saved revision or applied status",
+      "Saved appearance survives reload; current-section form fits at 1280x720",
+      "Late initial GET does not roll back a newer save; double-click issues one POST",
+      "Invalid appearance load does not block backup settings or overwrite a damaged/unsupported document with defaults"
+    ],
+    "page_errors": []
+  },
+  "continuous_raw_batches": 462,
+  "source_sha256": "e0e7ff45987721038e85c8378dc9a4854c415b9ca7c4a0ef0c7a0675d328ae40",
+  "source_scope": [
+    "crates/charts/src/main.rs",
+    "crates/charts/web/app-health.js",
+    "crates/charts/web/app-settings.js",
+    "crates/charts/web/app.css",
+    "crates/charts/web/app.js",
+    "crates/charts/web/index.html"
+  ],
+  "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+  "binary_sha256": "b0a4e097f23c59ecdd00c7b429efb1871b34c421c802f4136c944b804c6a71d9",
+  "fault_method": "Browser API fault injection plus real isolated settings writes; synthetic intake continues",
+  "not_checked": [
+    "Production profile modification or restart",
+    "Real disk failure/power loss",
+    "Remaining UI stages after U1",
+    "Weak hardware/GPU/endurance"
+  ],
+  "regression_before_fix": {
+    "observed": true,
+    "failure": "Leaving an edited chart-settings form silently switched sections; the unsaved-choice dialog never appeared"
+  },
+  "checks": {
+    "rust_tests": 60,
+    "python_tool_tests": 13,
+    "fmt": true,
+    "clippy_all_targets_deny_warnings": true,
+    "charts_release_locked": true
+  },
+  "regressions": {
+    "u0_health": {
+      "passed": true,
+      "groups": 6,
+      "binary_sha256": "b0a4e097f23c59ecdd00c7b429efb1871b34c421c802f4136c944b804c6a71d9"
+    },
+    "parameter_editor": {
+      "passed": true,
+      "browser_tests": 28,
+      "chart_tests": 9,
+      "binary_sha256": "b0a4e097f23c59ecdd00c7b429efb1871b34c421c802f4136c944b804c6a71d9"
+    },
+    "backup": {
+      "passed": true,
+      "groups": 8
+    }
+  },
+  "fixture_adjustments": [
+    "Health response fixture fixes pending_write explicitly; a real transient pending commit is valid.",
+    "Plot request budget counts the scroll interaction rather than preceding settings-dialog setup."
+  ]
+}

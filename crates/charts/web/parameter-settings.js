@@ -114,7 +114,7 @@ function calibrationTicks(min,max){
 function setCalibrationView(view){
  if(!calibrationDraft||!Object.values(view).every(Number.isFinite)||view.x1<=view.x0||view.y1<=view.y0)return;
  calibrationDraft.view=view;
- if(!calibrationFrame)calibrationFrame=requestAnimationFrame(()=>{calibrationFrame=0;drawCalibration();});
+ if(!calibrationFrame)calibrationFrame=requestAnimationFrame(()=>{calibrationFrame=0;uiSync('processor',drawCalibration);});
 }
 function zoomCalibration(factor){
  if(!calibrationDraft)return;const view=calibrationDraft.view||calibrationExtent(),fit=calibrationExtent();
@@ -126,23 +126,23 @@ function endCalibrationPan(){
  const canvas=$('#calibrationCanvas'),pan=calibrationPan;calibrationPan=null;canvas.classList.remove('panning');
  if(pan&&canvas.hasPointerCapture(pan.id))canvas.releasePointerCapture(pan.id);
 }
-function setupCalibrationNavigation(){
+function setupCalibrationNavigation(scope){
  const canvas=$('#calibrationCanvas');
  $('#calibrationZoomIn').onclick=()=>zoomCalibration(.8);$('#calibrationZoomOut').onclick=()=>zoomCalibration(1.25);
  $('#calibrationFit').onclick=()=>{endCalibrationPan();if(calibrationDraft){calibrationDraft.view=null;drawCalibration();}};
- canvas.addEventListener('pointerdown',e=>{
+ scope.event(canvas,'pointerdown',e=>{
   if(e.button!==0||!e.isPrimary||!calibrationDraft||!calibrationGeometry)return;
   const rect=canvas.getBoundingClientRect(),g=calibrationGeometry,x=e.clientX-rect.left,y=e.clientY-rect.top;
   if(x<g.x||x>g.x+g.w||y<g.y||y>g.y+g.h)return;
   e.preventDefault();calibrationPan={id:e.pointerId,x:e.clientX,y:e.clientY,geometry:{...g}};
   canvas.setPointerCapture(e.pointerId);canvas.classList.add('panning');
  });
- canvas.addEventListener('pointermove',e=>{
+ scope.event(canvas,'pointermove',e=>{
   if(!calibrationPan||e.pointerId!==calibrationPan.id)return;
   const g=calibrationPan.geometry,dx=(e.clientX-calibrationPan.x)/g.w*(g.x1-g.x0),dy=(e.clientY-calibrationPan.y)/g.h*(g.y1-g.y0);
   setCalibrationView({x0:g.x0-dx,x1:g.x1-dx,y0:g.y0+dy,y1:g.y1+dy});
  });
- for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(calibrationPan?.id===e.pointerId)endCalibrationPan();});
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])scope.event(canvas,name,e=>{if(calibrationPan?.id===e.pointerId)endCalibrationPan();});
 }
 function drawCalibration(){
  if(!calibrationDraft)return;
@@ -163,14 +163,14 @@ function drawCalibration(){
  ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();ctx.strokeStyle=parameter.color;ctx.lineWidth=2;ctx.beginPath();valid.sort((a,b)=>a.y-b.y).forEach((p,i)=>{if(i)ctx.lineTo(x(p.x),y(p.y));else ctx.moveTo(x(p.x),y(p.y));});ctx.stroke();
  for(const p of valid){ctx.fillStyle=p.index===selectedPoint?parameter.color:'#1d2021';ctx.fillRect(x(p.x)-4,y(p.y)-4,8,8);ctx.strokeRect(x(p.x)-4,y(p.y)-4,8,8);ctx.fillStyle='#ebdbb2';ctx.textAlign='left';ctx.fillText(String(p.index+1),x(p.x)+8,y(p.y)-7);}ctx.restore();
 }
-function setupParameterSettings(){
+function setupParameterSettings(scope){
  $('#newParam').onclick=()=>edit(-1);$('#editParam').onclick=()=>edit(selectedParameter);
  $('#removeParam').onclick=()=>{if(selectedParameter<0)return;const id=parameterDraft.parameters[selectedParameter].id,used=parameterDraft.parameters.find(p=>parameterInputs(p).includes(id));if(used){note('Используется в расчёте «'+used.name+'». Сначала измените его входы.');return;}checkpointParameters();rememberRemovedParameter(parameterDraft.parameters[selectedParameter]);parameterDraft.parameters.splice(selectedParameter,1);selectedParameter=Math.min(selectedParameter,parameterDraft.parameters.length-1);changedParameters();};
  $('#undoParam').onclick=()=>{if(!parameterUndo.length)return;parameterDraft=parameterUndo.pop();selectedParameter=Math.min(selectedParameter,parameterDraft.parameters.length-1);changedParameters();};
  $('#calibrateParam').onclick=calibrationPoints;
- $('#reloadMap').onclick=async()=>{try{const c=await api('calibration');map=c.map;revision=c.revision;activeRevision=c.active_revision;dirty=false;resetParameterDraft();layout();updateMapState();}catch(e){note(e.message);}};
+ $('#reloadMap').onclick=async()=>{try{const c=await api('calibration');map=c.map;revision=c.revision;activeRevision=c.active_revision;dirty=false;resetParameterDraft();uiSync('charts',layout);updateMapState();}catch(e){note(e.message);}};
  $('#saveMap').onclick=async()=>{if(applyingParameters)return;applyingParameters=true;const button=$('#saveMap');button.disabled=true;$('.parameterWorkspace').inert=true;$('.parameterActions').inert=true;$('#reloadMap').disabled=true;try{const submitted=normalizeParameterMap(cloneMap(parameterDraft));await api('calibration',{expected_revision:revision,map:submitted});dirty=false;revision=-1;note('Карты сохранены; ожидается применение интерпретатором');await refresh();}catch(e){note(e.message);}finally{applyingParameters=false;$('.parameterWorkspace').inert=false;$('.parameterActions').inert=false;$('#reloadMap').disabled=false;updateMapState();}};
- const close=()=>$('#calibrationDialog').close();$('#closeCalibration').onclick=close;$('#cancelCalibration').onclick=close;$('#calibrationDialog').addEventListener('close',()=>{endCalibrationPan();cancelAnimationFrame(calibrationFrame);calibrationFrame=0;calibrationGeometry=null;calibrationDraft=null;});
+ const close=()=>$('#calibrationDialog').close();$('#closeCalibration').onclick=close;$('#cancelCalibration').onclick=close;scope.event($('#calibrationDialog'),'close',()=>{endCalibrationPan();cancelAnimationFrame(calibrationFrame);calibrationFrame=0;calibrationGeometry=null;calibrationDraft=null;});
  $('#signalView').onchange=e=>{endCalibrationPan();calibrationDraft.kind=e.target.value;calibrationDraft.view=null;renderPoints();updateParameterLive();};
  $('#addPoint').onclick=()=>{const points=calibrationDraft.points;if(points.length>=32)return;const sorted=points.filter(p=>Number.isFinite(p.raw)).slice().sort((a,b)=>a.raw-b.raw);let raw=0,value=0;
   if(sorted.length>1){let a=sorted[0],b=sorted[1];for(let n=1;n<sorted.length;n++)if(sorted[n].raw-sorted[n-1].raw>b.raw-a.raw){a=sorted[n-1];b=sorted[n];}raw=(a.raw+b.raw)/2;value=(a.value+b.value)/2;}else if(sorted.length){raw=sorted[0].raw+1;value=sorted[0].value;}
@@ -182,6 +182,6 @@ function setupParameterSettings(){
  $('#exportPoints').onclick=()=>{try{const points=validatePoints(calibrationDraft.points,signalKind(calibrationDraft.parameter)),payload={format:'kern-calibration-points-v1',unit:calibrationDraft.parameter.unit,points,extrapolate:$('#calibrationExtrapolate').checked};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),link=element('a');link.href=url;link.download='kern-calibration-'+calibrationDraft.parameter.id+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('#calibrationError').textContent=e.message;}};
  $('#importPoints').onclick=()=>{$('#pointsFile').value='';$('#pointsFile').click();};
  $('#pointsFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>65536)throw Error('Файл больше 64 КиБ');const v=JSON.parse(await file.text());if(v.format!=='kern-calibration-points-v1'||v.unit!==calibrationDraft.parameter.unit||!Array.isArray(v.points)||typeof v.extrapolate!=='boolean')throw Error('Неверный формат или единица параметра');calibrationDraft.points=validatePoints(v.points,signalKind(calibrationDraft.parameter));$('#calibrationExtrapolate').checked=v.extrapolate;selectedPoint=0;$('#calibrationError').textContent='';renderPoints();}catch(error){$('#calibrationError').textContent=error.message;}};
- new ResizeObserver(()=>{if(calibrationDraft)drawCalibration();}).observe($('#calibrationCanvas'));
- setupCalibrationNavigation();
+ scope.observe(new ResizeObserver(()=>{if(calibrationDraft)uiSync('processor',drawCalibration);}),$('#calibrationCanvas'));
+ setupCalibrationNavigation(scope);
 }

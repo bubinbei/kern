@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "passed": true,
+  "date": "2026-10-27T15:42:23+04:00",
+  "stage": "U4",
+  "browser": {
+    "passed": true,
+    "checks": [
+      "Real primary manifest/active paths, backup pair byte arithmetic and CSV acknowledgments; live sizes are timestamped estimates, exact stationary sums have a separate Rust oracle",
+      "Repeated requests reuse one cached snapshot; profile files are allowlisted metadata, without endpoint tokens or a recursive profile total",
+      "The system screen and writer tabs use the same rows; the single contextual settings menu remains; file actions send IDs only (Explorer launch mocked)",
+      "Real HTTP bridge rejects unauthenticated requests, arbitrary paths/actions, unknown IDs and missing artifacts without creating them",
+      "Native helper validates spaces, shell punctuation, missing Unicode path/volume and junction rejection; no non-ASCII filename is created",
+      "Real authenticated bridge handed a QA folder and CSV selection to Win32 Explorer successfully; visual selection was not inspected",
+      "A real backup destination/compression change appears from saved settings and the writer independently; new external identity folder remains revealable",
+      "Stale/error writer reports, partial scans, missing tail, unavailable volume, escaped paths and action races stay explicit in the UI (API fault injection)"
+    ],
+    "page_errors": [],
+    "runtime_assets": {
+      "app-files.js": "e408e88cbaee8a14cadfd2ae0c9608205161d993afcc33de3cb9707b97ed7c18",
+      "ui-registry.js": "583e33db9211043587c90ecfbb6773d1c7f6e725319033b806a9b4c4e98fbcdc",
+      "app-settings.js": "dd6cb9e1a948a4317b50b633b7563d6d16ccb0f06fd8db42779135aff7cffe65",
+      "app.js": "15954d607d7add20ff0725bc27c668c0bfe18889ebae099f7ff61c9e94252d0f",
+      "app.css": "7ea4ded5cdbbfaa27980ace3aba9b87d8b62e3dc41d036a11728e76e22388c2a",
+      "index.html": "2ccdca494d2312815b0aba383c509a086e55343763a9485b9e819ef6f8d40562"
+    },
+    "hardware_ports_used": false,
+    "native_explorer_launched": true
+  },
+  "continuous_raw_batches": 116,
+  "source_sha256": "642189118555c643b84d1981c6d151a48501a6d757feefd5e15d5c1e45d9258f",
+  "source_scope": [
+    "crates/charts/src/backup_settings.rs",
+    "crates/charts/src/chart_annotations.rs",
+    "crates/charts/src/im2480_web.rs",
+    "crates/charts/src/main.rs",
+    "crates/charts/src/native_files.rs",
+    "crates/charts/src/parameter_library.rs",
+    "crates/charts/src/presentation_settings.rs",
+    "crates/charts/src/profile_files.rs",
+    "crates/charts/src/storage_inventory.rs",
+    "crates/charts/web/app-files.js",
+    "crates/charts/web/app-health.js",
+    "crates/charts/web/app-settings.js",
+    "crates/charts/web/app-workspace.js",
+    "crates/charts/web/app.css",
+    "crates/charts/web/app.js",
+    "crates/charts/web/im2480.js",
+    "crates/charts/web/index.html",
+    "crates/charts/web/parameter-catalog.js",
+    "crates/charts/web/parameter-library.js",
+    "crates/charts/web/parameter-settings.js",
+    "crates/charts/web/ui-registry.js",
+    "crates/engine/src/storage/segments.rs",
+    "crates/engine/src/storage.rs",
+    "crates/recorder/src/main.rs",
+    "crates/shell/src/native.rs",
+    "crates/shell/src/storage_helper.rs"
+  ],
+  "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+  "binary_sha256": "3e5c138ea09353b51112513199cd5fc00a432830a470e4a7ab1498bd42d51c72",
+  "fault_method": "Browser API fault injection plus real isolated settings writes; synthetic intake continues",
+  "not_checked": [
+    "Production profile modification or restart",
+    "Real disk failure/power loss",
+    "Remaining UI stages after U4",
+    "Weak hardware/GPU/endurance"
+  ],
+  "binaries": {
+    "kern-core": "2579faf37e9d148e6d515a3756ebaee1c71b9ea25128b22a1bbf56746cdb847c",
+    "kern-shell": "9f6d16cae12d8ce6e43aacfc610893e4f344ce59d1927bd2edb655c811be735d",
+    "kern-charts": "3e5c138ea09353b51112513199cd5fc00a432830a470e4a7ab1498bd42d51c72",
+    "kern-recorder": "4e00e1a70545b5700a3ce4e0d34a4c4bd4f31c2ecd00e69cd2399baf4f30bdc6",
+    "kern-processor": "b00eb13ce0182822972a620e18032e4ea3d52bbfcab263b311833cf2304d5c66"
+  },
+  "validation": {
+    "rust_tests": 78,
+    "python_tests": 13,
+    "fmt": true,
+    "clippy_warnings_denied": true,
+    "release_build": true,
+    "native_explorer_visual_selection_checked": false,
+    "production_profile_modified": false,
+    "dist_updated": false
+  }
+}

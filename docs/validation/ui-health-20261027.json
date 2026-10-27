@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "passed": true,
+  "date": "2026-10-27T00:58:34+04:00",
+  "stage": "U0",
+  "browser": {
+    "passed": true,
+    "checks": [
+      "Reachable core with quota fault shows a persistent recording error on every workspace; notices cannot clear it",
+      "Disk failure remains visible inside settings after a successful independent appearance save; 1280x720 footer fits",
+      "Rejected calibration save preserves the draft and recording fault",
+      "Loss of connection keeps the last disk fault; only a new successful clean status clears it",
+      "Display request errors do not fake lost core connectivity; pending/waiting/processing lag remain distinct",
+      "Error text is inert; a hung status expires using a separate monotonic deadline and recovers"
+    ],
+    "page_errors": []
+  },
+  "continuous_raw_batches": 113,
+  "source_sha256": "9cad7d01190a0d912d09fa6affd682f36bdcb699ee418007255dd1558b14ba2e",
+  "source_scope": [
+    "crates/charts/src/main.rs",
+    "crates/charts/web/app-health.js",
+    "crates/charts/web/app.css",
+    "crates/charts/web/app.js",
+    "crates/charts/web/index.html"
+  ],
+  "binary_sha256": "b6424c63acaa82f2aeb838b611e0efd0c2df55f1ece0dcfd03f6470b7f036961",
+  "fault_method": "Browser API injection; the owned core continues recording real synthetic inputs",
+  "not_checked": [
+    "Production profile modification or restart",
+    "Real disk failure/power loss",
+    "U1-U7 settings repairs",
+    "Weak hardware/GPU/endurance"
+  ],
+  "source_hash_method": "Sorted listed paths, path UTF-8 + NUL + file bytes normalized CRLF to LF",
+  "regression_before_fix": {
+    "observed": true,
+    "failure": "Browser expected recording error for reachable core with quota; timed out before the fix",
+    "revision": "b086bdf runtime before U0 changes"
+  },
+  "checks": {
+    "rust_tests": 60,
+    "fmt": true,
+    "clippy_all_targets_deny_warnings": true,
+    "charts_release_locked": true,
+    "transport_groups": 6
+  }
+}

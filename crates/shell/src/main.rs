@@ -3,6 +3,8 @@
 mod health;
 #[cfg(windows)]
 mod native;
+#[cfg(any(windows, test))]
+mod storage_helper;
 fn main() {
     #[cfg(windows)]
     if let Err(e) = native::run() {
