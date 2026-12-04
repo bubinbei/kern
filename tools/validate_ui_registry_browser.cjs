@@ -12,7 +12,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
   await page.route('**/api/control',r=>{const body=r.request().postDataJSON();controlRequests.push(body);const p=plugins.find(p=>p.id===body.id);if(p)p.state=body.action==='start'?'running':'stopped';return r.fulfill({json:{result:'accepted'}});});
   page.on('request',r=>{if(r.url().endsWith('/api/plot'))plotRequests++;});
   await page.goto(ui.url);await page.waitForFunction(()=>uiRegistry.ready&&plots.length===6&&plots[0].u.data[0].length>0);
-  const nav=async id=>{await page.locator(`#moduleTabs [data-module="${id}"]`).click();await page.waitForFunction(id=>uiRegistry.active.id===id,id);};
+  const nav=async id=>{const button=page.locator(`#moduleTabs [data-module="${id}"]`);if(await button.count())await button.click();else await page.locator('#serviceScreens').selectOption(id);await page.waitForFunction(id=>uiRegistry.active.id===id,id);};
   const settings=async id=>{await page.locator('#appSettingsButton').click();await page.locator(`#appSettings[open] [data-settings-section="${id}"].active`).waitFor();};
   const close=()=>page.locator('#cancelAppSettings').click();
   assert.equal(await page.locator('#appSettingsButton').count(),1);assert.equal(await page.locator('#imTab').count(),0);
@@ -64,7 +64,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
   plugins.push({id:'test.viewer',name:'<img src=x onerror="window.injected=true">',state:'stopped',version:'1',script:'https://invalid.example/evil.js'});
   await page.evaluate(()=>refreshUIModules(true));await nav('test.viewer');await settings('test.viewer');assert.match(await page.locator('#settingsContent').textContent(),/<img/);assert.equal(await page.evaluate(()=>!!window.injected),false);await close();
   assert.equal(await page.locator('script[src*="invalid.example"]').count(),0);assert.equal(await page.locator('[data-control-module="test.viewer"]').count(),0);
-  catalogFault=true;await page.evaluate(()=>refreshUIModules(true));assert(await page.locator('#moduleTabs [data-module="backup"]').isVisible());await nav('general');assert.match(await page.locator('#pluginRows').textContent(),/Реестр плагинов недоступен/);catalogFault=false;await page.evaluate(()=>refreshUIModules(true));
+  catalogFault=true;await page.evaluate(()=>refreshUIModules(true));assert.equal(await page.locator('#serviceScreens option[value=backup]').count(),1);await nav('general');assert.match(await page.locator('#pluginRows').textContent(),/Реестр плагинов недоступен/);catalogFault=false;await page.evaluate(()=>refreshUIModules(true));
   plugins=plugins.filter(p=>p.id!=='test.viewer');await page.evaluate(()=>refreshUIModules(true));await page.waitForFunction(()=>!uiModules.has('test.viewer'));
   checks.push('Unknown plugin metadata gets a text-only diagnostics adapter; malformed catalog retains the last known registry and never loads external UI code');
 

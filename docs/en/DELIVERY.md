@@ -12,6 +12,8 @@ U7 changes neither raw/CSV/`.kbk` format, recording cadence nor calibration even
 
 ## What the manifest proves
 
+For new builds, rustup selects Rust 1.96.0 from rust-toolchain.toml. The source fingerprint includes this file and the uPlot JavaScript and CSS embedded in the UI host.
+
 Schema2 `manifest.json` lists **only shipped resources**, their relative paths, byte lengths and SHA-256. Profiles, old package `config.json`, an archival `kern-charts.exe` and unrelated retained files never become shipped resources. It also records git revision, dirty-worktree state and a source fingerprint/file scope. A source fingerprint alone does not prove executable provenance; U7 validation binds a build, tests and executable comparisons.
 
 From the source checkout:

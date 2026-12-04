@@ -1,5 +1,11 @@
 # Plugins and the required shell
 
+## Minimum package and customer profile
+
+The minimum package includes a driver for a supported instrument, raw recording, basic calibration with persisted results, and charts. A customer profile selects installed extensions, equipment settings and the parameters visible to the operator. The extensibility goal is to add another instrument or export format through a common interface without changing the core source. Acceptance for a second instrument requires both sources to be identifiable and one to keep recording when the other stops. The current launcher still has IM2480-specific rules, and forms are built into the UI host.
+
+## Implementation status
+
 U7: distinguish `plugin.json` schema1/2 (one plugin contract) from root schema2 `manifest.json` (delivery inventory/hashes). The latter neither loads plugins nor grants permissions; a separate tool verifies it. [Delivery/limits](DELIVERY.md). Arbitrary user files/profiles are not shipped resources.
 
 U6 extracts mandatory `kern-ui-host` from charts. Shared screens/APIs/forms live in `crates/ui-host`; charts is an optional builtin API1 renderer without PID/exe, owning renderer/CSS/appearance form. Native schema1 manifests stay compatible; schema2 introduces `component` and loads no external JS. Profile preferences survive charts disable/removal. Host supervision and native-shell emergency access are independent of acquisition/writers. [Contract and explanation](UI_HOST.md). Working dist is unchanged; U7 remains.

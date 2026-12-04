@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict'),cryp
   page.on('request',r=>{if(r.url().endsWith('/api/plot'))plotRequests++;});
   await page.goto(ui.url);await page.waitForFunction(()=>uiRegistry.ready&&workspaceState.ready&&presentationReady);
   const apiCall=(p,b)=>page.evaluate(([p,b])=>api(p,b),[p,b]);
-  const nav=async id=>{await page.locator(`#moduleTabs [data-module="${id}"]`).click();await page.waitForFunction(id=>uiRegistry.active.id===id,id);};
+  const nav=async id=>{const button=page.locator(`#moduleTabs [data-module="${id}"]`);if(await button.count())await button.click();else await page.locator('#serviceScreens').selectOption(id);await page.waitForFunction(id=>uiRegistry.active.id===id,id);};
   const control=async action=>{await apiCall('control',{id:'charts',action});await page.evaluate(()=>refreshUIModules(true));};
   const saved=()=>page.waitForFunction(()=>!workspaceState.busy&&!workspaceState.dirty&&!annotationState.busy);
   const expectedPath=path.join(qa,'ui-expected.json');

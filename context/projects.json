@@ -5,6 +5,8 @@
     "sources": [
       "docs/ARCHITECTURE.md",
       "docs/ROADMAP.md",
+      "docs/PLUGINS.md",
+      "docs/NETWORK_PLAN.md",
       "docs/BRANDING.md",
       "docs/MATERIALS.md",
       "docs/CORE_GUIDE.md",

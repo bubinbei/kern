@@ -1,11 +1,13 @@
 //! Local-only, capability-limited web presentation host. Never serves core IPC tokens.
 mod backup_settings;
 mod chart_annotations;
+mod dev_assets;
 mod im2480_web;
 mod native_files;
 mod parameter_library;
 mod presentation_settings;
 mod profile_files;
+mod screen_views;
 mod storage_inventory;
 use kern_protocol::*;
 use std::{
@@ -20,23 +22,6 @@ use std::{
     thread,
     time::Duration,
 };
-const HTML: &[u8] = include_bytes!("../web/index.html");
-const JS: &[u8] = include_bytes!("../web/app.js");
-const APP_WORKSPACE: &[u8] = include_bytes!("../../charts/web/app-workspace.js");
-const CHART_RENDERER: &[u8] = include_bytes!("../../charts/web/chart-renderer.js");
-const CHART_CSS: &[u8] = include_bytes!("../../charts/web/chart.css");
-const CHART_SETTINGS: &[u8] = include_bytes!("../../charts/web/chart-settings.js");
-const UI_REGISTRY: &[u8] = include_bytes!("../web/ui-registry.js");
-const APP_FILES: &[u8] = include_bytes!("../web/app-files.js");
-const APP_HEALTH: &[u8] = include_bytes!("../web/app-health.js");
-const PARAMETER_SETTINGS: &[u8] = include_bytes!("../web/parameter-settings.js");
-const PARAMETER_LIBRARY: &[u8] = include_bytes!("../web/parameter-library.js");
-const PARAMETER_CATALOG: &[u8] = include_bytes!("../web/parameter-catalog.js");
-const APP_SETTINGS: &[u8] = include_bytes!("../web/app-settings.js");
-const IM2480_UI: &[u8] = include_bytes!("../web/im2480.js");
-const CSS: &[u8] = include_bytes!("../web/app.css");
-const UPLOT: &[u8] = include_bytes!("../../../third_party/uplot-1.6.32/uPlot.iife.min.js");
-const UPLOT_CSS: &[u8] = include_bytes!("../../../third_party/uplot-1.6.32/uPlot.min.css");
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum HostMode {
     Managed,
@@ -44,12 +29,14 @@ pub enum HostMode {
 }
 #[derive(Clone)]
 struct Services {
+    dev: Option<Arc<PathBuf>>,
     files: storage_inventory::Cache,
     mode: HostMode,
 }
 impl Services {
     fn new(mode: HostMode) -> Self {
         Self {
+            dev: None,
             files: storage_inventory::Cache::default(),
             mode,
         }
@@ -123,30 +110,18 @@ fn handle(
     let path = parts[1];
     let method = parts[0];
     if method == "GET" {
-        let asset = match path {
-            "/" => Some(("text/html; charset=utf-8", HTML)),
-            "/app.js" => Some(("text/javascript; charset=utf-8", JS)),
-            "/app-workspace.js" => Some(("text/javascript; charset=utf-8", APP_WORKSPACE)),
-            "/chart-renderer.js" => Some(("text/javascript; charset=utf-8", CHART_RENDERER)),
-            "/chart-settings.js" => Some(("text/javascript; charset=utf-8", CHART_SETTINGS)),
-            "/chart.css" => Some(("text/css", CHART_CSS)),
-            "/ui-registry.js" => Some(("text/javascript; charset=utf-8", UI_REGISTRY)),
-            "/app-files.js" => Some(("text/javascript; charset=utf-8", APP_FILES)),
-            "/app-health.js" => Some(("text/javascript; charset=utf-8", APP_HEALTH)),
-            "/im2480.js" => Some(("text/javascript; charset=utf-8", IM2480_UI)),
-            "/parameter-settings.js" => {
-                Some(("text/javascript; charset=utf-8", PARAMETER_SETTINGS))
+        if let Some(asset) = dev_assets::ASSETS.iter().find(|asset| asset.route == path) {
+            if let Some(root) = &services.dev {
+                let bytes = dev_assets::read(root, asset)?;
+                return respond(s, "200 OK", asset.kind, &bytes);
             }
-            "/parameter-catalog.js" => Some(("text/javascript; charset=utf-8", PARAMETER_CATALOG)),
-            "/app-settings.js" => Some(("text/javascript; charset=utf-8", APP_SETTINGS)),
-            "/parameter-library.js" => Some(("text/javascript; charset=utf-8", PARAMETER_LIBRARY)),
-            "/app.css" => Some(("text/css", CSS)),
-            "/uplot.js" => Some(("text/javascript", UPLOT)),
-            "/uplot.css" => Some(("text/css", UPLOT_CSS)),
-            _ => None,
-        };
-        if let Some((kind, data)) = asset {
-            return respond(s, "200 OK", kind, data);
+            return respond(s, "200 OK", asset.kind, asset.embedded);
+        }
+        if path == "/kern-dev.js"
+            && let Some(root) = &services.dev
+        {
+            let script = fs::read(root.join("crates/ui-host/web/kern-dev.js"))?;
+            return respond(s, "200 OK", "text/javascript", &script);
         }
     }
     let length = headers
@@ -167,6 +142,28 @@ fn handle(
         );
     }
 
+    if method == "GET"
+        && path == "/api/dev-version"
+        && let Some(root) = &services.dev
+    {
+        return respond(
+            s,
+            "200 OK",
+            "text/plain",
+            dev_assets::revision(root)?.as_bytes(),
+        );
+    }
+    if path == "/api/screen-views" && matches!(method, "GET" | "POST") {
+        let result =
+            screen_views::handle(profile, if method == "POST" { Some(&body) } else { None })
+                .unwrap_or_else(|err| profile_files::error(err, "screen_views"));
+        return respond(
+            s,
+            "200 OK",
+            "application/json; charset=utf-8",
+            &serde_json::to_vec(&result)?,
+        );
+    }
     if path == "/api/ui-host" && method == "GET" {
         let value = serde_json::json!({"result":"ui_host","schema":1,"pid":std::process::id(),"mode":if services.mode==HostMode::Managed{"managed"}else{"standalone_charts"},"builtin_api":1});
         return respond(
@@ -313,10 +310,20 @@ fn handle(
                 map: serde_json::from_value(v["map"].clone())?,
             }
         }
-        ("POST", "/api/plot") => {
-            if services.mode == HostMode::Managed
-                && !matches!(call(e,Request::Plugins),Ok(Reply::Plugins{plugins,..})if plugins.iter().any(|p|p.id=="charts"&&p.kind==PluginKind::BuiltinUi&&p.state=="running"))
-            {
+        ("POST", "/api/plot" | "/api/log-plot") => {
+            let renderer = if path == "/api/log-plot" {
+                "log-charts"
+            } else {
+                "charts"
+            };
+            let enabled = match services.mode {
+                HostMode::Managed => {
+                    matches!(call(e, Request::Plugins), Ok(Reply::Plugins {plugins, ..})
+                    if plugins.iter().any(|p|p.id==renderer && p.kind==PluginKind::BuiltinUi && p.state=="running"))
+                }
+                HostMode::StandaloneCharts => renderer == "charts",
+            };
+            if !enabled {
                 let value = serde_json::json!({"result":"error","code":"module_disabled","message":"Графики выключены или их состояние неизвестно"});
                 return respond(
                     s,
@@ -349,6 +356,7 @@ fn handle(
                 "csv",
                 "backup",
                 "charts",
+                "log-charts",
                 "kern.ui-host",
             ]
             .contains(&id)
@@ -425,6 +433,10 @@ fn run(mode: HostMode) -> io::Result<()> {
         io::Error::other("Legacy charts host already owns this profile; stop it before upgrade")
     })?;
     let endpoint = load_endpoint(&profile)?;
+    let services = Services {
+        dev: dev_assets::root()?.map(Arc::new),
+        ..Services::new(mode)
+    };
     let listener = TcpListener::bind("127.0.0.1:0")?;
     listener.set_nonblocking(true)?;
     let host = listener.local_addr()?.to_string();
@@ -465,7 +477,6 @@ fn run(mode: HostMode) -> io::Result<()> {
         });
     }
     let mut workers: Vec<thread::JoinHandle<()>> = vec![];
-    let services = Services::new(mode);
     while !stop.load(Ordering::Acquire) {
         tick.fetch_add(1, Ordering::AcqRel);
         workers.retain(|w| !w.is_finished());
@@ -579,7 +590,10 @@ mod tests {
         received.unwrap();
         let split = response.windows(4).position(|b| b == b"\r\n\r\n").unwrap();
         assert!(response.starts_with(b"HTTP/1.1 200 OK\r\n"));
-        assert_eq!(&response[split + 4..], HTML);
+        assert_eq!(
+            &response[split + 4..],
+            include_bytes!("../web/index.html").as_slice()
+        );
     }
 
     #[test]

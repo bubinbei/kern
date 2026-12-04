@@ -1,6 +1,8 @@
 """History, interruption and scope tests using independent temporary vaults."""
 import importlib.util
+import io
 import json
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -116,6 +118,21 @@ class ContextTests(unittest.TestCase):
         match = search("fresh OBSERVATION")[0]
         self.assertEqual(match["line"], 2)
         self.assertEqual(len(match["sha256"]), 64)
+
+    def test_brief_start_returns_state_and_skill_and_detects_stale_recent(self):
+        context.record(self.root, "workspace", self.value())
+        args = ["project_context.py", "start", "workspace", "--brief"]
+        with patch.object(context, "ROOT", self.root), patch.object(sys, "argv", args):
+            with patch("builtins.print") as output:
+                self.assertEqual(context.main(), 0)
+                self.assertEqual(json.loads(output.call_args.args[0]), {
+                    "project": "workspace", "state": context.state(self.root, "workspace"),
+                    "skill": self.item["skill"],
+                })
+            self.write("obsidian/Projects/workspace/RECENT.md", "Stale\n")
+            with patch.object(sys, "stderr", new_callable=io.StringIO) as errors:
+                self.assertEqual(context.main(), 1)
+                self.assertIn("Stale RECENT", errors.getvalue())
 
     def test_concurrent_writer_is_rejected_without_new_data(self):
         with context.locked(self.root):

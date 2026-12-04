@@ -2,6 +2,8 @@
 
 Status: **owner requirements and implementation plan, 2026-10-27; the interface has not been changed yet**. Based on feedback after U7. The persistence and state guarantees validated in U0–U7 remain the foundation; their acceptance did not establish operator usability. The new requirements supersede ordinary chart disabling and automatic workspace tabs for every internal component. Historical U6/U7 evidence remains unchanged.
 
+On 2026-10-28, the [implementation program with 14 tickets, files and acceptance criteria](OPERATOR_IMPLEMENTATION_PLAN.md) was prepared. Start with O1.1; no ticket is implemented yet. Automatic baud cycling is deferred in the first wizard: use saved baud/9600 and manual selection under Advanced.
+
 ## 1. What should be clear without instructions
 
 An operator needs to understand three things: **where measurements come from, what they mean, and whether they are being saved**. They should not start the source, interpreter, and chart module separately or understand PIDs, renderers, and startup policies.
@@ -33,18 +35,18 @@ Sources of complexity found in code:
 - `crates/im2480/src/lib.rs` requires a nonempty COM port and at least one module. First discovery of unknown addresses needs an explicit discovery mode, not a fabricated module.
 - `crates/ui-host/web/app-health.js` distinguishes the core from recording, but does not yet explain the complete path from port to individual parameter.
 
-## 3. One workspace, one settings window
+## 3. Workspace tabs and general settings
 
-Initially **Charts** remains the main workspace. Future tool-tally or fill-volume workflows may have their own tabs when implemented. Shell, interface, interpreter, CSV and backup do not become tabs merely because they are plugins.
+The first layout has Charts, Parameters and Equipment workspaces. The operator will evaluate the layout in the prototype. Service screens are available in the More menu.
 
-Keep readings, curves, interval/history browsing and a compact status bar on charts. Interval selection, scrolling, cursor and flags are viewing actions. Channel bindings, calibrations, track composition, appearance, folders and startup behavior are configuration; edit them inside settings only. Initial setup and failure-resolution buttons open the relevant page in that same window, without creating another editor.
+Charts shows readings, curves, history and recording status. On Parameters the operator selects a sensor and edits its calibration points, can check the charts and return to the draft. Equipment handles physical modules, the port and channels. Folders, appearance and startup belong in general settings.
 
 The sole general entry is **⋮ at the top right**. It opens settings for the current task, chart settings when viewing charts. A short list on the left selects content on the right:
 
 | Section | Contents |
 |---|---|
 | Connection | Wizard, connected sources, port, discovered modules, connection check. Baud/timeout/addresses under Advanced |
-| Parameters | Familiar dense table, grouped used/available entries, presets with visible contents, sources, calculations and calibration |
+| Parameters | Link to the workspace with the parameter table, presets and calibration |
 | Charts | Tracks, displayed parameters, scales, tiles and appearance |
 | Data and recording | Folders, sizes, free space, primary history/backup/export, Open folder. Extra formats and compression within each writer |
 | Extensions | Installed packages and available capabilities. Required working dependencies start automatically |

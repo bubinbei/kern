@@ -8,6 +8,7 @@ license.workspace = true
 kern-protocol.workspace = true
 kern-backup.workspace = true
 kern-engine.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 kern-im2480 = { path = "../im2480" }
 [lints]

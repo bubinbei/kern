@@ -1,0 +1,8 @@
+{
+  "schema": 2,
+  "id": "log-charts",
+  "name": "Графики · Лента",
+  "version": "0.1.0",
+  "protocol": 1,
+  "component": {"kind":"builtin_ui","module":"log-charts","api":1}
+}

@@ -189,6 +189,7 @@ dependencies = [
  "kern-engine",
  "kern-im2480",
  "kern-protocol",
+ "serde",
  "serde_json",
 ]
 

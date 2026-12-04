@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{spa
    const response=await page.request.get(base+url),bytes=(await response.body()).toString('utf8').replace(/\r\n/g,'\n'),source=fs.readFileSync(path.join('crates/ui-host/web',file),'utf8').replace(/\r\n/g,'\n');assert.equal(bytes,source,'Served asset differs from source: '+file);runtime_assets[file]=crypto.createHash('sha256').update(bytes).digest('hex');
   }
   const api=(route,body)=>page.evaluate(([route,body])=>api(route,body),[route,body]);
-  const nav=async id=>{await page.locator(`#moduleTabs [data-module="${id}"]`).click();await page.waitForFunction(id=>uiRegistry.active.id===id,id);};
+  const nav=async id=>{const button=page.locator(`#moduleTabs [data-module="${id}"]`);if(await button.count())await button.click();else await page.locator('#serviceScreens').selectOption(id);await page.waitForFunction(id=>uiRegistry.active.id===id,id);};
   await nav('files');await page.waitForSelector('[data-artifact-id="backup"] .filePath');
   await page.waitForFunction(()=>fileInventory.reply?.artifacts.find(r=>r.artifact_id==='csv')?.recording?.position>'0');
   let dto=await api('storage-status'),find=id=>dto.artifacts.find(r=>r.artifact_id===id);

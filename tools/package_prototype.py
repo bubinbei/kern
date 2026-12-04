@@ -46,7 +46,7 @@ def main():
     for name,digest in pinned['files'].items():assert hashlib.sha256((uplot/name).read_bytes()).hexdigest()==digest,name
     for name in ('kern-core.exe','kern-shell.exe','kern-ui-host.exe','kern-launch.exe'):
         ship(ROOT/'target/release'/name,bundle/name)
-    for name,exe in [('im2480','im2480.exe'),('processor','kern-processor.exe'),('charts',None),('csv','kern-recorder.exe'),('backup','kern-recorder.exe')]:
+    for name,exe in [('im2480','im2480.exe'),('processor','kern-processor.exe'),('charts',None),('log-charts',None),('csv','kern-recorder.exe'),('backup','kern-recorder.exe')]:
         folder=bundle/'plugins'/name;folder.mkdir(parents=True,exist_ok=True)
         ship(ROOT/'plugins'/name/'plugin.json',folder/'plugin.json')
         if exe:ship(ROOT/'target/release'/exe,folder/exe)

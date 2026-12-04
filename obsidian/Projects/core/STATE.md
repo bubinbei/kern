@@ -2,21 +2,23 @@
 project: core
 type: state
 status: active
-updated: 2026-10-27
+updated: 2026-12-02
 ---
 
-# KERN — прототип 0.1.0; стабилизация
+# KERN — прототип 0.1.0
 
-U0–U7+A01 приняты;dist/Kern-Prototype-0.1.0-U7. Старая quota4ГиБ сохранена,приём остановлен. Далее O1:диагностика/неподготовленный IM;OPERATOR_WORKFLOW_PLAN.md O1–O5 пока план. Настройки в одном окне;графики без выключателя;служебные плагины без рабочих вкладок. Активация копии/retention/drain отдельно;историю не удалять/квоту не повышать.
+Минимальный комплект — приём показаний, запись исходных данных, версионная калибровка, сохранение результатов и графики. Драйвер нового прибора или сетевой источник расширяет приём. Независимость записи от экрана и прочих расширений — условие приёмки.
 
-Rust1.96/Win11;IM2480→redb→processor→uPlot/CSV/backup. Один писатель;disk ack до публикации. A01:measurements.redb+history-manifest.json+history/*.redb;4ГиБ/сегмент,без удаления. CRC/collection ID/checkpoint≤16МиБ;4096файлов/manifest1МиБ;cache16+2МиБ. snapshot+tail;legacy раз целиком,check всё. Сквозные ID/restore;перенос всего профиля;downgradeнет. STORAGE_LIFECYCLE.md;KJN сохранён,R2 впереди.
+Принятые этапы по журналу проекта — U0–U7 и A01. Изолированная поставка — dist/Kern-Prototype-0.1.0-U7. Последняя запись о старом рабочем профиле сообщает об остановке при квоте 4 ГиБ. Активация на копии, retention и drain остаются отдельными задачами.
 
-IM2480: эксклюзивный COM,FC03,0009=0,6типизированных каналов/модуль,слоты0–15; резерв100×10. Missing/модуль,bounded retry;один IM/профиль. PID-mailbox≤32КиБ,status≤128КиБ;hot config expected/диск/rollback,история64. Карта/линия отдельны;ДОЛ исходный A/B,записи в прибор нет.
+Вариант интерфейса 02.12: «Графики», «Параметры» с калибровкой на вкладке и «Оборудование» для модулей. Служебные экраны доступны через «Ещё…». Пакет log-charts добавляет независимую ленту с импортом текстовых .scr. Для правок без остановки ядра — tools/kern_dev.py и раздел разработки в docs/UI_HOST.md.
 
-linear-v1/graph-v1:≤256ревизий/128параметров/48КиБ;provider sensor/manual/calculation,DAG/единицы/возраст. Каталог81/7наборов,полный59. Шаблоны≤32/60КиБ;без привязок/ручных значений по умолчанию. Активные карты в backup;библиотека вне. Глубины ручные,авто-ДОЛ/операций нет. processing_context из committed results,окна≤8×302/1–300с;restart/replay,reset новой карты/сессии;монотонная свежесть,float_roundtrip.
+## Следующая карточка
 
-shell+ui-host обязательны;charts builtinAPI1 безPID/exe;UI_HOST.md. UI/API/forms в host;schema1/2,внешнийJSнет. Host pulse2с/lease10с,3старта/60с+manualStart;headless raw независим. U1 guards;U2 presentation-v2/annotations-v1,разныеrevision,autosave450мс;unknown/corrupt сохранять,flags≤80/rawстрокой/profile_id. U3 registry/lifecycle;один⋮/25px/14px;трейackraw/коллекция5с. U5 startup-policyv1 expected-rev≠stop;config+marker profile/plugins/im2480,newIMoff,LOCALAPPDATA;missing completedpolicy→error.
+O1.1 в docs/OPERATOR_IMPLEMENTATION_PLAN.md, разделы 2–3. На старте и при авторестарте проверить готовность IM2480 до учёта попытки. На пустом шаблоне ожидаются ноль запусков probe и сохранённое намерение автозапуска. Операторская программа содержит 14 карточек. Статусы и детальная приёмка находятся в таблице и тексте карточек.
 
-Backup hourly-v2:все raw/control,params10с+CRC-рецепты;файл/час или карта с причиной,папка/сутки;State≤16МиБ,блок≤1МиБ/target256КиБ,Zstd1,.tail/footer;v1 читается. Restore baseline+исходныеseq/ArchiveBaseline48КиБ. Не менять на свечи/1с. Надзор3старта/60с,lease15с,progress20с;stop запрещает restart.
+## Границы
 
-88Rust/17Python;17E2E. Не приняты COM/Win10/J4125/macOS/GPU/72ч/power-loss/объём. ASCII пути,AGENTS/MATERIALS;live COM/данные не трогать без задачи.
+- У ядра один писатель. Подтверждение raw после записи на диск. UI и плагины могут останавливаться независимо. История сегментирована без удаления, в backup сохраняются все raw/control и расчётные результаты с шагом 10 с.
+- Для текущей разработки использовать отдельный синтетический профиль. Рабочий профиль, квота и реальный COM требуют отдельной задачи. Аппаратная приёмка, 72 часа, power-loss, слабое оборудование и предельный объём остаются открытыми.
+- По теме задачи открыть один контракт в docs/: STORAGE_LIFECYCLE.md или BACKUP.md для данных, PROFILE_STARTUP.md или IM2480.md для источника, PARAMETERS.md для расчётов, UI_HOST.md для оболочки. Общие решения — ARCHITECTURE.md, результаты прежних проверок — CORE_VALIDATION.md.

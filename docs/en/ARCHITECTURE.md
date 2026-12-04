@@ -4,6 +4,10 @@ Status: target architecture; the first raw-data slice 0.1.0 is implemented, not 
 
 ## Data flow
 
+The minimum KERN package acquires external sensor data, persists raw readings, applies a versioned calibration, stores the results and displays charts. Basic calibration and viewing ship with the package. If processing stops, the core keeps recording raw readings so the processor can catch up. Closing the window or losing an optional extension must allow recording to continue.
+
+A source may ship as a separate plugin. New measurements from another instrument or a remote computer require the same persistence guarantees as a local source. Viewing data already recorded elsewhere is a separate use case. Resource sharing among simultaneous sources requires its own load acceptance test.
+
 Source → core validation → mandatory raw journal → interpreter → core result validation → result journal → charts and working files. Memory acceptance and durable disk acknowledgement are different events. Receipt alone does not promise crash durability.
 
 Raw-channel and parameter tables are coherent latest-state snapshots. Ordered events retain history; periodic table copies do not. A source batch is applied coherently; nearby receipt times from different instruments do not imply simultaneous measurement.

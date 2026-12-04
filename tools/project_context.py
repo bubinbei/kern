@@ -251,6 +251,8 @@ def main() -> int:
     for command in ("start", "search", "record"):
         part = commands.add_parser(command)
         part.add_argument("project")
+        if command == "start":
+            part.add_argument("--brief", action="store_true", help="Show current state and skill path only")
         if command == "search":
             part.add_argument("query")
             part.add_argument("--archive", action="store_true")
@@ -284,6 +286,8 @@ def main() -> int:
             if read(base(ROOT, name) / "RECENT.md") != expected:
                 raise ValueError("Stale RECENT; run refresh")
             output = {"project": name, "state": state(ROOT, name), "recent": expected, **config[name]}
+            if args.brief:
+                output = {key: output[key] for key in ("project", "state", "skill")}
         rendered = json.dumps(output, ensure_ascii=False, indent=2)
         # JSON quoting has overhead; the documented packet budget applies to decoded text.
         if args.command == "start" and sum(len(str(value)) for value in output.values()) > OUTPUT_LIMIT:

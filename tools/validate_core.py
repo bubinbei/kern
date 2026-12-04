@@ -19,43 +19,14 @@ import subprocess
 import time
 import zlib
 
+from core_rpc import exact, mutate, rpc
+
 ROOT = Path(__file__).resolve().parents[1]
 SUFFIX = '.exe' if os.name == 'nt' else ''
 CORE = ROOT / 'target/release' / ('kern-core' + SUFFIX)
 DEMO = ROOT / 'target/release' / ('kern-demo' + SUFFIX)
 QA = ROOT / 'target/qa' / ('core-' + datetime.now(timezone(timedelta(hours=4))).strftime('%Y%m%d-%H%M%S') + '-' + str(os.getpid()))
 OWNED = []
-
-
-def exact(stream, n):
-    result = bytearray()
-    while len(result) < n:
-        b = stream.recv(n - len(result))
-        if not b:
-            raise ConnectionError('EOF before reply was complete')
-        result.extend(b)
-    return bytes(result)
-
-
-def rpc(profile, command, **fields):
-    endpoint = json.loads((profile / 'endpoint.json').read_text())
-    address, port = endpoint['address'].rsplit(':', 1)
-    b = json.dumps({'version': 1, 'token': endpoint['token'], 'request': {'command': command, **fields}}, separators=(',', ':')).encode()
-    with socket.create_connection((address, int(port)), timeout=5) as s:
-        s.sendall(struct.pack('<I', len(b)) + b)
-        n, = struct.unpack('<I', exact(s, 4))
-        assert 0 < n <= 512 * 1024
-        return json.loads(exact(s, n))
-
-
-def mutate(profile, command, **fields):
-    deadline = time.monotonic() + 10
-    while True:
-        reply = rpc(profile, command, **fields)
-        if reply.get('code') != 'busy':
-            return reply
-        assert time.monotonic() < deadline, 'Writer did not progress'
-        time.sleep(.01)
 
 
 def cli(*args, ok=True):

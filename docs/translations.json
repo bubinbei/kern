@@ -5,9 +5,9 @@
     "translation_sha256": "70a3e7010db16863c326d1062eb7f74807d11596d94259e74e6ddfa0f8b62bdf"
   },
   "docs/ARCHITECTURE.md": {
-    "source_sha256": "5741efa8d2a1ab25b91ffd7155dd24e7821c283c68030ac7acee322c6130d8d5",
+    "source_sha256": "e3f893286ae11b5cf69e09cbb31e8a57006917db3cd89ba8f710d3866244484a",
     "translation": "docs/en/ARCHITECTURE.md",
-    "translation_sha256": "cb590d0a072c8752937ca621e4b77ff2f7193a4d994ff34b60b01cbbf9981d61"
+    "translation_sha256": "83ff580781a19c1938373774d7c605417b6e2dd140f9c036ddc19444d2a9c4b1"
   },
   "docs/AUDIT_2026-10-26.md": {
     "source_sha256": "a729a21c81457ad27bb77459908c9b9d3c97dab05130712874b4d0e508eefd69",
@@ -45,9 +45,9 @@
     "translation_sha256": "52092d2ecde12ca6c67310362fb2878c7bfd32d39b2a0c98b1d375ee8bfe42c3"
   },
   "docs/DELIVERY.md": {
-    "source_sha256": "9aee44fd10962780cca6b04d8f753c49198c8ec802ebe07e07f7765c3a9ab4e7",
+    "source_sha256": "ab0c7e8835a2b474cabc496a629d13baf500a46dec24e1009f2071c433f5e060",
     "translation": "docs/en/DELIVERY.md",
-    "translation_sha256": "c09df8e92855901d8083972e8b2abda74e0de93c3078628ca3ad73bd6d58a269"
+    "translation_sha256": "7cbdbbd3f5ead44933ac475ca8bb64ae60e3ac568fa1c02e153afb2d1379be64"
   },
   "docs/DEPENDENCIES.md": {
     "source_sha256": "517321ad80253672ec478fa8098abb2159bb98e7d77f46f1a6297155a1d1640f",
@@ -60,19 +60,24 @@
     "translation_sha256": "7bb8731a7b70cf2acd74d2d3e052b4e85df872188fe3a5060e0962a7fcdd02d2"
   },
   "docs/MATERIALS.md": {
-    "source_sha256": "a9a0797475b54006f9e48fa062e8be2e2c2652153a69061ad7750c26db8de584",
+    "source_sha256": "e792288106921b25c8036cb7fe0bb2136a27f71c7e4e7df1c9f17777f82d7cab",
     "translation": "docs/en/MATERIALS.md",
-    "translation_sha256": "3d9c94afb82d4f1d4bfb907198e2ee7c2598e30e020f93a8612d9ae3efefd954"
+    "translation_sha256": "0cccb81b0671d8368265ac8ab7b06512d35fbb7c837af664bc27b525e0f46e70"
   },
   "docs/NETWORK_PLAN.md": {
     "source_sha256": "53c5af8746013c8304dd9d46645602b9087b3bad1a286dddee8dff8b4060ec79",
     "translation": "docs/en/NETWORK_PLAN.md",
     "translation_sha256": "a205ddccfa63b5370f89be4eb411c2ee9e9db3d94db51a0b6b721ad9a8e9a5df"
   },
+  "docs/OPERATOR_IMPLEMENTATION_PLAN.md": {
+    "source_sha256": "4ea221ceb27d85aa40f6e96ace1ac37d0afeadbc9b8376f60786f6a4c69bf6c8",
+    "translation": "docs/en/OPERATOR_IMPLEMENTATION_PLAN.md",
+    "translation_sha256": "c6719423b8b99b5c9c269744373b32c44254cefaf2495ae90e60226a7a043bc0"
+  },
   "docs/OPERATOR_WORKFLOW_PLAN.md": {
-    "source_sha256": "e0387339f10e88f987fe986e605885fb2f91f2e8dcf1671eefb187b02c5b44ff",
+    "source_sha256": "80dcd635af74170c4cc0b6f33784210d989033cc07dacb92e644ec42ae27cbbc",
     "translation": "docs/en/OPERATOR_WORKFLOW_PLAN.md",
-    "translation_sha256": "32e557b463a939202c7d2b02f92fd08893398a1068d3f6007ef4a1dc5cf935ee"
+    "translation_sha256": "3d1f78f4f44c15f7621c51d6220f08dfdabf88cf6f6a44a3e403d68b8767aadb"
   },
   "docs/PARAMETERS.md": {
     "source_sha256": "9a4966d072933d3487406a27bbcd7fd91c7c483a355508f9945c3026f21ed7f8",
@@ -85,9 +90,9 @@
     "translation_sha256": "2ee883303f2e01395604c3d6ac3ca0419e7f1dc2cefedd382df6a9ce4f0a8f4c"
   },
   "docs/PLUGINS.md": {
-    "source_sha256": "ea8a9cd3c7a0f46cea7796016f3bfa554f7caa8eed46fd7fc4bc0a86eee784d8",
+    "source_sha256": "532cfb8a689647ff93622fc4d1596ae40f66e958be83d9f18a984238f919bba9",
     "translation": "docs/en/PLUGINS.md",
-    "translation_sha256": "ae76a2a78a959589e0b4475f4eb76ec253c41bc77741f0c88e2ce32df900dc9f"
+    "translation_sha256": "482392c200152de1a281d98c11ae7c394c103d1a6f812bb3597efef1d6e6447e"
   },
   "docs/PROFILE_STARTUP.md": {
     "source_sha256": "ac551ca6aaa1eb3d74f7bd7e4f10fa347d7544f4ad8fac7af642d3834142815c",
@@ -100,9 +105,9 @@
     "translation_sha256": "e37a1f6d8b2a3703cd161b1f0cad20fb7c83b01e36140e4bb02452c9d5beced0"
   },
   "docs/ROADMAP.md": {
-    "source_sha256": "5a8cff437c83311bae62cc50f7ee1eaf9ac2eb2bda4e3fe0714013f2f9f3c414",
+    "source_sha256": "9c093448d8b35af5b9e684f7dfc7d62631e6aac1d24406d3e1f399c68ce86aa5",
     "translation": "docs/en/ROADMAP.md",
-    "translation_sha256": "f9c8f4cca185ca282286a9ab96125e1faeba82b03eb00b8875cd1ef0929068d1"
+    "translation_sha256": "48eabc777a1f67d70266e998856286d0d3f143b60408ecc2479e350362137d81"
   },
   "docs/STORAGE_CHARTS_PLAN.md": {
     "source_sha256": "648533525636c4b49a774c8236a9eb2a25511e59aab2e0cef368cbcc98df958c",
@@ -120,13 +125,13 @@
     "translation_sha256": "02636440ced05354b8f7950fbbb630a642e257256e1794d542d4b5f7a53d75af"
   },
   "docs/UI_HOST.md": {
-    "source_sha256": "579ea8fa7cd9a946eec0eae8f456ca893b7e4b5232b4ae62103f1271d964ea15",
+    "source_sha256": "5873689604d6d764afb7697549616cbd97bb50b53bd678363243481fc32dd6bd",
     "translation": "docs/en/UI_HOST.md",
-    "translation_sha256": "b882792ea51d036ecb59214ca873f62e030399dd0870fac4ec334d9328dd3a79"
+    "translation_sha256": "30bd16c8a7bc3836a6b219b05c3f35981290a81776807ab36060dd2a77f06362"
   },
   "docs/UI_STATE_REPAIR_PLAN.md": {
-    "source_sha256": "d555430f739e5247504ea354e0d6eb13b6cf64384dedc10e7adc4db8812c454b",
+    "source_sha256": "226879755aca51acf4383eb109b8f7388e59406fc6e7b196050c36153994ac36",
     "translation": "docs/en/UI_STATE_REPAIR_PLAN.md",
-    "translation_sha256": "6e71b97a96a49027b879e0515772f40bb5482d217a686eaa1e36422cc7b23440"
+    "translation_sha256": "172a697e50522d3deb68ca9bbfe34591e2d2e80b30a7fcdbaeeadb7ed79f7f27"
   }
 }

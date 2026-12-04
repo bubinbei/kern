@@ -4,6 +4,8 @@ Status: **U0–U7 accepted on 2026-10-27 for the prototype**. Operational accept
 
 Following the owner's U7 review, the next plan is [O1–O5: simple interface and connection wizard](OPERATOR_WORKFLOW_PLAN.md). All settings belong in one window; ordinary actions must not disable charts; an internal plugin need not have a workspace tab. These are new requirements for subsequent implementation, not completed changes. They supersede optional-renderer and service-tab decisions while preserving U0–U7 storage/state validation results.
 
+Execution order for the next model: [OPERATOR_IMPLEMENTATION_PLAN](OPERATOR_IMPLEMENTATION_PLAN.md), starting with **O1.1**. It specifies changes, scope, tests and how to update obsolete U-test expectations.
+
 This document deliberately specifies the order, boundaries, and validation for each step. The next implementer must complete one stage at a time, preserve the existing interface, and not declare success based on a successful build alone.
 
 ## Completed U7
@@ -319,6 +321,6 @@ Before updating the working bundle, preserve the profile/configuration consisten
 
 ## Ready-to-use assignment for the next implementer
 
-> Work in C:\work\kern. Read AGENTS.md, start core, docs/AUDIT_2026-10-26.md, and docs/UI_STATE_REPAIR_PLAN.md. Start with the first unfinished stage U0–U7 and preserve user changes. Do not rewrite the application or change the archive, algorithms, or recording frequency. Use a synthetic profile. First reproduce the specific problem, then make the smallest repair and run relevant checks, including persistence after restart. Record the result and limitations in documentation/context. Do not claim the whole plan is complete after one stage. If the working profile is still stopped at its quota, report that; the UI must not mask the stoppage. Primary-database rotation A01 is a separate task, and data must not be deleted.
+> Work from the KERN repository root. Read AGENTS.md, start core, docs/AUDIT_2026-10-26.md, and docs/UI_STATE_REPAIR_PLAN.md. Start with the first unfinished stage U0–U7 and preserve user changes. Do not rewrite the application or change the archive, algorithms, or recording frequency. Use a synthetic profile. First reproduce the specific problem, then make the smallest repair and run relevant checks, including persistence after restart. Record the result and limitations in documentation/context. Do not claim the whole plan is complete after one stage. If the working profile is still stopped at its quota, report that; the UI must not mask the stoppage. Primary-database rotation A01 is a separate task, and data must not be deleted.
 
 The handoff aims for working, tested boundaries and predictable persistence, not simply relocated buttons.

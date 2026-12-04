@@ -94,14 +94,14 @@ pub fn load(directory: &Path) -> io::Result<Package> {
     }
     if let ManifestComponent::BuiltinUi { module, api } = &manifest.component {
         if manifest.schema != 2
-            || manifest.id != "charts"
-            || module != "charts"
+            || !matches!(manifest.id.as_str(), "charts" | "log-charts")
+            || module != &manifest.id
             || *api != 1
             || manifest.executable.is_some()
             || !manifest.args.is_empty()
         {
             return Err(io::Error::other(
-                "Only builtin charts/API1 is supported; no executable or external UI resources",
+                "Only registered builtin chart modules/API1 are supported; no executable or external UI resources",
             ));
         }
         return Ok(Package {
@@ -110,7 +110,7 @@ pub fn load(directory: &Path) -> io::Result<Package> {
             executable: None,
         });
     }
-    if manifest.schema == 2 && manifest.id == "charts" {
+    if (manifest.schema == 2 && manifest.id == "charts") || manifest.id == "log-charts" {
         return Err(io::Error::other("Charts schema2 must declare builtin_ui"));
     }
     let relative = Path::new(

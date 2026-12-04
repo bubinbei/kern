@@ -66,15 +66,24 @@ function uiActivate(item){
 }
 function renderUINavigation(){
  const root=$('#moduleTabs');if(!root)return;const keep=new Set();let at=0;
+ const service=$('#serviceScreens'),extras=[];
  $('#chartTools').classList.toggle('hidden',tab!=='charts'||!uiCanUse('charts'));
  for(const item of uiModules.values()){
   if(item.settingsOnly||!uiVisible(item)||(!uiRegistry.ready&&!item.local))continue;
+  if(!['charts','log-charts','processor','im2480'].includes(item.id)){extras.push(item);continue;}
   let button=[...root.children].find(b=>b.dataset.module===item.id);
   if(!button){button=element('button','',item.title);button.dataset.tab=item.screen;button.dataset.module=item.id;button.onclick=()=>navigateUI(item.screen);}
   if(item.id==='im2480')button.id='imTab';button.classList.toggle('active',tab===item.screen);button.setAttribute('aria-selected',String(tab===item.screen));button.title=uiStateText(item);
   if(root.children[at]!==button)root.insertBefore(button,root.children[at]||null);keep.add(button);at++;
  }
  for(const button of [...root.children])if(!keep.has(button))button.remove();
+ const options=Array.from(service.options).slice(1);
+ if(options.length!==extras.length||extras.some((item,i)=>options[i].value!==item.id||options[i].text!==item.title)){
+  service.replaceChildren(service.options[0],...extras.map(item=>new Option(item.title,item.id)));
+ }
+ service.hidden=!extras.length;
+ service.value=extras.find(item=>item.screen===tab)?.id||'';
+ service.classList.toggle('active',!!service.value);
 }
 function renderUIModuleState(item){
  const screen=document.getElementById(item.screen);if(!screen)return;
@@ -167,10 +176,10 @@ function genericUIModule(plugin){return {id:plugin.id,generic:true,title:plugin.
 function createOverviewScreen(item){const screen=element('section','screen hidden');screen.id=item.screen;screen.append(element('div','moduleOverview'));$('main').append(screen);}
 function setupUIModuleRegistry(){
  const definitions=[
-  chartModuleDescriptor(),
-  {id:'processor',title:'Настройка параметров',settingsTitle:'Интерпретатор',screen:'calibration',dialogs:['editor','calibrationDialog','libraryDialog','savePresetDialog'],controllable:true,description:'Параметры, наборы, источники, расчёты и карты калибровок.',settings:(m,c)=>{c.append(element('p','',m.description),settingsLink('Настройка параметров…',m.screen));},
+  chartModuleDescriptor(), ...(typeof logChartModule==='function'?[logChartModule()]:[]),
+  {id:'processor',title:'Параметры',settingsTitle:'Интерпретатор',screen:'calibration',dialogs:['editor','libraryDialog','savePresetDialog'],controllable:true,description:'Параметры, наборы, источники, расчёты и карты калибровок.',settings:(m,c)=>{c.append(element('p','',m.description),settingsLink('Настройка параметров…',m.screen));},
    mount:item=>{setupParameterSettings(item.scope);setupParameterLibrary();setupParameterCatalog();},activate:()=>updateParameterLive(),tick:()=>updateParameterLive(),deactivate:()=>{endCalibrationPan();cancelAnimationFrame(calibrationFrame);calibrationFrame=0;}},
-  {id:'im2480',title:'Модули',settingsTitle:'Модули IM2480',screen:'modules',dialogs:['imConfigDialog','imDetails'],controllable:true,settings:(m,c)=>{c.append(element('p','','Подключение модулей, COM-порт, скорость опроса и диагностика.'),settingsLink('Модули и настройки линии…',m.screen,async()=>{await refreshIM2480();if(!$('#imSettings').disabled)$('#imSettings').click();}));},mount:item=>setupIM2480(item.scope),activate:item=>uiInvoke(item,'tick'),tick:()=>refreshIM2480(),deactivate:()=>{cancelAnimationFrame(imWireFrame);imWireFrame=0;imDrag=null;}},
+  {id:'im2480',title:'Оборудование',settingsTitle:'Модули IM2480',screen:'modules',dialogs:['imConfigDialog','imDetails'],controllable:true,settings:(m,c)=>{c.append(element('p','','Подключение модулей, COM-порт, скорость опроса и диагностика.'),settingsLink('Модули и настройки линии…',m.screen,async()=>{await refreshIM2480();if(!$('#imSettings').disabled)$('#imSettings').click();}));},mount:item=>setupIM2480(item.scope),activate:item=>uiInvoke(item,'tick'),tick:()=>refreshIM2480(),deactivate:()=>{cancelAnimationFrame(imWireFrame);imWireFrame=0;imDrag=null;}},
   {id:'backup',title:'Резерв',settingsTitle:'Восстановительный резерв',screen:'recording-backup',controllable:true,form:settingsForms.backup,settings:(_m,c)=>renderBackupSettings(c),mount:createOverviewScreen,
    activate:item=>uiInvoke(item,'tick'),tick:item=>refreshFileWorkspace(item)},
   {id:'csv',title:'Запись CSV',settingsTitle:'Запись CSV',screen:'recording-csv',controllable:true,description:'Запись всех подтверждённых результатов интерпретатора. Выбор периода пока не поддерживается. Подтверждённая позиция публикуется после sync_all.',settings:renderReadOnlyUISettings,mount:createOverviewScreen,activate:item=>uiInvoke(item,'tick'),tick:item=>refreshFileWorkspace(item)},
@@ -183,6 +192,11 @@ function setupUIModuleRegistry(){
  for(const definition of definitions)registerUIModule(definition);
  for(const item of uiModules.values()){uiMount(item);renderUIModuleState(item);}
  uiRegistry.active=uiModule(uiHostMode==='standalone_charts'?'charts':'general');tab=uiRegistry.active.screen;$$('main>.screen').forEach(s=>s.classList.toggle('hidden',s.id!==tab));renderUINavigation();uiActivate(uiRegistry.active);
+ $('#serviceScreens').onchange=async event=>{
+  const item=uiModule(event.target.value);
+  if(item)await navigateUI(item.screen);
+  renderUINavigation();
+ };
  $('#refreshPlugins').onclick=()=>refreshUIModules(true);
  document.addEventListener('visibilitychange',()=>{const current=uiRegistry.active;uiDeactivate(current);if(!document.hidden){uiActivate(current);refreshUIModules();}});
 }

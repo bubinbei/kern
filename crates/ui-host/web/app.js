@@ -29,4 +29,4 @@ $('#paramsMode').onclick=()=>{mode=(mode+1)%3;$('#values').classList.toggle('com
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 setInterval(()=>{$('#clock').textContent=time(Date.now());renderCoreHealth();if(!document.hidden)refresh();},1000);
 async function bootstrapUI(){try{const host=await api('ui-host');if(host.schema!==1||!['managed','standalone_charts'].includes(host.mode))throw Error('Неподдерживаемая версия UI-host');uiHostMode=host.mode;setupAppSettings();setupChartPersistence();setupUIModuleRegistry();renderCoreHealth();await refreshUIModules(true);await initializeChartPersistence();if(uiCanUse('charts'))await activateUIScreen('charts');}catch(e){note('Ошибка запуска интерфейса: '+e.message);}}
-bootstrapUI();
+const uiReady = bootstrapUI();

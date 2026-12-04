@@ -90,7 +90,7 @@ function setupIM2480(scope){
  $('#imRun').onclick=async()=>{if(!imData?.running&&imConfigDirty){imNote('Сначала примените или отмените настройки линии.');return;}try{await api('control',{id:'im2480',action:imData?.running?'stop':'start'});setTimeout(()=>refreshIM2480(false),350);}catch(e){imNote(e.message);}};
  $('#imParameters').onclick=()=>navigateUI('calibration');
  $('#imApply').onclick=async()=>{
-  if(imBusy)return;if(dirty){imNote('Сначала примените или отмените черновик на экране настройки параметров.');return;}
+  if(imBusy)return;if(dirty||(imMapDirty&&calibrationDraft)){imNote('Сначала примените или отмените черновик на экране настройки параметров.');return;}
   if(imConfigDirty){const desired=cloneMap(imConfig);if(imData.running){if(!await sendIMAction({action:'apply',expected:imBaseConfig,config:desired}))return;}else{
    setIMBusy(true);try{try{await api('im2480/configuration',{expected:imBaseConfig,config:desired});}catch(e){const check=await api('im2480/status');if(!imSame(check.configuration?.saved?.config,desired))throw e;}imNote('Настройки сохранены в профиле. COM-порт не открывался.');}catch(e){imNote(e.message);return;}finally{setIMBusy(false);}
   }imConfig=desired;imBaseConfig=cloneMap(desired);imConfigDirty=false;}

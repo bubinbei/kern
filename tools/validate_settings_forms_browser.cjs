@@ -41,7 +41,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
    if(exit==='close')await a.locator('#closeAppSettings').click();
    if(exit==='escape')await a.keyboard.press('Escape');
    if(exit==='context')await a.evaluate(()=>document.querySelector('#appSettingsButton').click());
-   if(exit==='tab')await a.evaluate(()=>document.querySelector('nav [data-tab="plugins"]').click());
+   if(exit==='tab')await a.evaluate(()=>{const menu=document.querySelector('#serviceScreens');menu.value='general';menu.dispatchEvent(new Event('change'));});
    if(exit==='link')await a.evaluate(()=>{leaveSettingsFor('plugins');});
    // The context button targets the current chart screen; route to another section to leave it.
    if(exit==='context'&&!await dirtyPrompt(a).isVisible())await a.evaluate(()=>{openAppSettings('backup');});
