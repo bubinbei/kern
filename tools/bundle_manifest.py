@@ -20,7 +20,9 @@ def sha(path):
 
 
 def source_identity():
-    paths = [ROOT / 'Cargo.toml', ROOT / 'Cargo.lock']
+    uplot = ROOT / 'third_party/uplot-1.6.32'
+    paths = [ROOT / 'Cargo.toml', ROOT / 'Cargo.lock', ROOT / 'rust-toolchain.toml',
+             uplot / 'uPlot.iife.min.js', uplot / 'uPlot.min.css']
     for folder in ['crates', 'tools', 'tests', 'plugins']:
         paths += [p for p in (ROOT / folder).rglob('*') if p.is_file()
                   and p.suffix in ('.rs', '.toml', '.js', '.cjs', '.css', '.html', '.py', '.json')

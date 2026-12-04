@@ -1,17 +1,44 @@
 """Integrity gates must reject stale, linked or unsafe resources, without touching profiles."""
 import json
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
-import uuid
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from bundle_manifest import BINARIES, ROOT, manifest, verify
+from bundle_manifest import BINARIES, manifest, verify
 
 
 class BundleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        root = Path(temp.name)
+        source = root / "source"
+        source.mkdir()
+        hooks = root / "empty-hooks"
+        hooks.mkdir()
+        uplot = source / "third_party/uplot-1.6.32"
+        uplot.mkdir(parents=True)
+        for name in ("uPlot.iife.min.js", "uPlot.min.css"):
+            (uplot / name).write_text("/* synthetic resource */\n", encoding="utf8")
+        for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml"):
+            (source / name).write_text("# synthetic input\n", encoding="utf8")
+        subprocess.run(["git", "init", "--quiet"], cwd=source, check=True)
+        subprocess.run(["git", "add", "."], cwd=source, check=True)
+        subprocess.run(["git", "-c", "user.name=KERN test", "-c", "user.email=test@example.invalid",
+                        "-c", "commit.gpgSign=false", "-c", f"core.hooksPath={hooks}",
+                        "commit", "--quiet", "-m", "Synthetic fixture"],
+                       cwd=source, check=True)
+        cls.enterClassContext(patch("bundle_manifest.ROOT", source))
+        cls.fixtures = root
+        cls.source = source
+
     def setUp(self):
-        self.bundle = ROOT/'target/qa'/('bundle-unit-'+uuid.uuid4().hex)
+        self.bundle = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.fixtures)))
         self.resources = set(BINARIES.values()) | {'plugins/backup/kern-recorder.exe','plugins/charts/plugin.json'}
         for rel in self.resources:
             p=self.bundle/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'own synthetic fixture')
@@ -32,6 +59,19 @@ class BundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):verify(self.bundle)
         p.unlink()
         with self.assertRaises(ValueError):verify(self.bundle)
+
+    def test_changed_toolchain_or_embedded_chart_asset_invalidates_source_check(self):
+        for rel in ("rust-toolchain.toml", "third_party/uplot-1.6.32/uPlot.iife.min.js",
+                    "third_party/uplot-1.6.32/uPlot.min.css"):
+            with self.subTest(rel=rel):
+                path = self.source / rel
+                before = path.read_bytes()
+                try:
+                    path.write_bytes(before + b"changed")
+                    with self.assertRaisesRegex(ValueError, "source differs"):
+                        verify(self.bundle, check_source=True)
+                finally:
+                    path.write_bytes(before)
 
     def test_manifest_paths_cannot_escape_or_alias(self):
         for name in ['../outside','/outside','C:/outside','a\\b','plugins/../kern-core.exe','./kern-core.exe','plugins//item']:
